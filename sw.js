@@ -1,0 +1,7 @@
+// Keeps the app and every map part you have opened available without signal.
+const V='voetpad-4',CORE=['./','index.html','leaflet.js','leaflet.css','fonts.css','trails.json','lines.json','places.json','spots.json','peaks.json','shade.jpg','m/o.json','manifest.webmanifest','icon-192.png','icon-512.png','barlow-latin-400-normal.woff2','barlow-latin-500-normal.woff2','barlow-latin-600-normal.woff2','barlow-condensed-latin-600-normal.woff2','barlow-condensed-latin-700-normal.woff2'];
+addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>skipWaiting())));
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='tiles').map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
+ if(/tile\.opentopomap\.org$/.test(u.hostname))return e.respondWith(caches.open('tiles').then(async c=>{const m=await c.match(e.request);if(m)return m;const r=await fetch(e.request);if(r.ok){c.put(e.request,r.clone());c.keys().then(k=>{if(k.length>3000)k.slice(0,300).forEach(x=>c.delete(x))})}return r}));
+ if(u.origin===location.origin)e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(V).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(m=>m||(e.request.mode==='navigate'?caches.match('index.html'):Response.error()))))});
