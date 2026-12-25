@@ -1,30 +1,29 @@
 {
  "code": "lesotho",
  "built": "2026-12-25",
- "trails": 14,
- "routes": 2,
- "named": 6,
+ "trails": 11,
+ "routes": 0,
+ "named": 5,
  "areas": 6,
  "kinds": {
-  "h": 14,
-  "o": 3
+  "h": 11,
+  "o": 2
  },
- "4x4 km": 29,
+ "4x4 km": 22,
  "4x4 evidence": {
   "2": 1,
-  "1": 1,
-  "3": 1
+  "1": 1
  },
  "4x4 grades": {
   "2": 1,
-  "3": 2
+  "3": 1
  },
- "camps": 26,
+ "camps": 24,
  "picnic": 3,
- "whole, trails only": 8,
+ "whole, trails only": 5,
  "broken, trails only": 0,
  "provinces": [],
- "seconds": 84,
+ "seconds": 51,
  "notes": {
   "whole": 11,
   "farm track or 4x4 route": 1,

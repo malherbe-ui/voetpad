@@ -1,30 +1,30 @@
 {
  "code": "zimbabwe",
  "built": "2026-12-25",
- "trails": 106,
+ "trails": 104,
  "routes": 0,
  "named": 60,
- "areas": 46,
+ "areas": 44,
  "kinds": {
-  "h": 106,
-  "o": 16
+  "h": 104,
+  "o": 14
  },
- "4x4 km": 254,
+ "4x4 km": 239,
  "4x4 evidence": {
   "1": 10,
-  "2": 3,
   "3": 2,
+  "2": 1,
   "null": 1
  },
  "4x4 grades": {
   "2": 7,
-  "1": 3,
   "null": 3,
   "4": 1,
-  "3": 2
+  "3": 2,
+  "1": 1
  },
- "camps": 251,
- "picnic": 106,
+ "camps": 238,
+ "picnic": 103,
  "whole, trails only": 58,
  "broken, trails only": 2,
  "provinces": [
@@ -39,7 +39,7 @@
   "Masvingo Province",
   "Matabeleland South Province"
  ],
- "seconds": 148,
+ "seconds": 88,
  "notes": {
   "route without a name": 10,
   "whole": 82,

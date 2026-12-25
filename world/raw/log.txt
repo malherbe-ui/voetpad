@@ -6,12 +6,13 @@ camps 312 ['OBJECTID', 'name', 'place', 'region', 'introduction', 'campsiteCateg
 roads 140 ['OBJECTID', 'TechObjectName', 'FlocID', 'ObjectType', 'ObjectTypeKey', 'SubObjectType', 'SubObjectTypeKey', 'FlocCat', 'FlocCatStr', 'DataCaptureAccuracy', 'DataCaptureAccuracyStr', 'GISStatus', 'GISStatusStr', 'CharName2', 'CharValue2', 'SortField', 'GlobalID', 'CharName14', 'CharValue14', 'CharName15', 'CharValue15', 'Shape__Length']
 swaziland 30 MB
      0s routes 1 ways needed 20
-    24s 4x4 ways 2 venues 0 provinces 4 roads 38106
-    24s ways 17190 route ways 20 areas 34 spots 20 towns 89
-    24s routes kept 1 {'whole': 1}
-    24s with named trails 7
-    24s with reserve and park walks 16
-    24s 4x4 0 venues 0
+    14s 4x4 ways 2 venues 0 provinces 4 roads 38106
+    14s ways 17190 route ways 20 areas 34 spots 20 towns 89
+    15s routes kept 1 {'whole': 1}
+    15s with named trails 7
+    15s with reserve and park walks 16
+    15s 4x4 0 venues 0
+    15s border check polygon (16, 20) -> (16, 20)
 {
  "code": "swaziland",
  "built": "2026-12-25",
@@ -35,7 +36,7 @@ swaziland 30 MB
   "Lubombo",
   "Hhohho Region"
  ],
- "seconds": 24,
+ "seconds": 15,
  "notes": {
   "whole": 10,
   "joined": 1,
@@ -45,39 +46,39 @@ swaziland 30 MB
 }
 lesotho 128 MB
      1s routes 2 ways needed 50
-    83s 4x4 ways 7 venues 0 provinces 0 roads 42898
-    83s ways 94292 route ways 28 areas 61 spots 29 towns 2940
-    84s routes kept 2 {'whole': 2}
-    84s with named trails 8
-    84s with reserve and park walks 14
-    84s 4x4 3 venues 0
+    50s 4x4 ways 7 venues 0 provinces 0 roads 42898
+    50s ways 94292 route ways 28 areas 61 spots 29 towns 2940
+    51s routes kept 2 {'whole': 2}
+    51s with named trails 8
+    51s with reserve and park walks 14
+    51s 4x4 3 venues 0
+    51s border check polygon (17, 29) -> (13, 27)
 {
  "code": "lesotho",
  "built": "2026-12-25",
- "trails": 14,
- "routes": 2,
- "named": 6,
+ "trails": 11,
+ "routes": 0,
+ "named": 5,
  "areas": 6,
  "kinds": {
-  "h": 14,
-  "o": 3
+  "h": 11,
+  "o": 2
  },
- "4x4 km": 29,
+ "4x4 km": 22,
  "4x4 evidence": {
   "2": 1,
-  "1": 1,
-  "3": 1
+  "1": 1
  },
  "4x4 grades": {
   "2": 1,
-  "3": 2
+  "3": 1
  },
- "camps": 26,
+ "camps": 24,
  "picnic": 3,
- "whole, trails only": 8,
+ "whole, trails only": 5,
  "broken, trails only": 0,
  "provinces": [],
- "seconds": 84,
+ "seconds": 51,
  "notes": {
   "whole": 11,
   "farm track or 4x4 route": 1,
@@ -87,38 +88,39 @@ lesotho 128 MB
 }
 botswana 88 MB
      0s routes 2 ways needed 14
-    68s 4x4 ways 321 venues 0 provinces 16 roads 125053
-    68s ways 83691 route ways 14 areas 147 spots 520 towns 544
-    69s routes kept 2 {'whole': 2}
-    69s with named trails 21
-    71s with reserve and park walks 82
-    72s 4x4 63 venues 0
+    40s 4x4 ways 321 venues 0 provinces 16 roads 125053
+    40s ways 83691 route ways 14 areas 147 spots 520 towns 544
+    41s routes kept 2 {'whole': 2}
+    41s with named trails 21
+    42s with reserve and park walks 82
+    42s 4x4 63 venues 0
+    42s border check polygon (145, 520) -> (137, 516)
 {
  "code": "botswana",
  "built": "2026-12-25",
- "trails": 82,
+ "trails": 78,
  "routes": 2,
  "named": 19,
- "areas": 61,
+ "areas": 57,
  "kinds": {
-  "h": 82,
-  "o": 63
+  "h": 78,
+  "o": 59
  },
- "4x4 km": 4416,
+ "4x4 km": 4099,
  "4x4 evidence": {
   "1": 23,
-  "2": 9,
-  "3": 31
+  "2": 7,
+  "3": 29
  },
  "4x4 grades": {
   "null": 22,
-  "1": 3,
-  "3": 7,
-  "2": 30,
+  "1": 2,
+  "3": 6,
+  "2": 28,
   "4": 1
  },
- "camps": 459,
- "picnic": 61,
+ "camps": 456,
+ "picnic": 60,
  "whole, trails only": 20,
  "broken, trails only": 1,
  "provinces": [
@@ -139,7 +141,7 @@ botswana 88 MB
   "Ghanzi District",
   "North-West District"
  ],
- "seconds": 72,
+ "seconds": 42,
  "notes": {
   "whole": 80,
   "joined": 8,
@@ -151,39 +153,40 @@ botswana 88 MB
 }
 namibia 55 MB
      0s routes 39 ways needed 239
-    35s 4x4 ways 233 venues 0 provinces 14 roads 38931
-    35s ways 52967 route ways 239 areas 202 spots 800 towns 418
-    36s routes kept 39 {'joined': 1, 'broken': 1, 'whole': 38}
-    36s with named trails 103
-    37s with reserve and park walks 174
-    37s 4x4 57 venues 0
+    21s 4x4 ways 233 venues 0 provinces 14 roads 38931
+    21s ways 52967 route ways 239 areas 202 spots 800 towns 418
+    21s routes kept 39 {'joined': 1, 'broken': 1, 'whole': 38}
+    22s with named trails 103
+    22s with reserve and park walks 174
+    22s 4x4 55 venues 0
+    23s border check polygon (229, 800) -> (221, 768)
 {
  "code": "namibia",
  "built": "2026-12-25",
- "trails": 174,
+ "trails": 171,
  "routes": 39,
- "named": 64,
- "areas": 71,
+ "named": 63,
+ "areas": 69,
  "kinds": {
-  "h": 174,
-  "o": 57
+  "h": 171,
+  "o": 50
  },
- "4x4 km": 2073,
+ "4x4 km": 1884,
  "4x4 evidence": {
-  "2": 27,
+  "2": 21,
   "1": 5,
-  "3": 25
+  "3": 24
  },
  "4x4 grades": {
-  "2": 25,
-  "1": 17,
-  "3": 8,
   "4": 5,
+  "3": 8,
+  "1": 13,
+  "2": 22,
   "null": 2
  },
- "camps": 697,
- "picnic": 103,
- "whole, trails only": 101,
+ "camps": 666,
+ "picnic": 102,
+ "whole, trails only": 100,
  "broken, trails only": 2,
  "provinces": [
   "Ohangwena",
@@ -201,11 +204,11 @@ namibia 55 MB
   "Karas",
   "Kavango East"
  ],
- "seconds": 37,
+ "seconds": 23,
  "notes": {
-  "joined": 10,
+  "joined": 13,
   "broken": 84,
-  "whole": 147,
+  "whole": 145,
   "farm track or 4x4 route": 41,
   "wildlife area, marked": 49,
   "very large network, lines left out": 1
@@ -213,39 +216,40 @@ namibia 55 MB
 }
 zimbabwe 182 MB
      1s routes 10 ways needed 34
-   146s 4x4 ways 62 venues 1 provinces 10 roads 100785
-   146s ways 121243 route ways 34 areas 142 spots 357 towns 631
-   148s routes kept 0 {'route without a name': 10}
-   148s with named trails 60
-   148s with reserve and park walks 106
-   148s 4x4 16 venues 1
+    86s 4x4 ways 62 venues 1 provinces 10 roads 100785
+    86s ways 121243 route ways 34 areas 142 spots 357 towns 631
+    87s routes kept 0 {'route without a name': 10}
+    87s with named trails 60
+    88s with reserve and park walks 106
+    88s 4x4 16 venues 1
+    88s border check polygon (122, 357) -> (118, 341)
 {
  "code": "zimbabwe",
  "built": "2026-12-25",
- "trails": 106,
+ "trails": 104,
  "routes": 0,
  "named": 60,
- "areas": 46,
+ "areas": 44,
  "kinds": {
-  "h": 106,
-  "o": 16
+  "h": 104,
+  "o": 14
  },
- "4x4 km": 254,
+ "4x4 km": 239,
  "4x4 evidence": {
   "1": 10,
-  "2": 3,
   "3": 2,
+  "2": 1,
   "null": 1
  },
  "4x4 grades": {
   "2": 7,
-  "1": 3,
   "null": 3,
   "4": 1,
-  "3": 2
+  "3": 2,
+  "1": 1
  },
- "camps": 251,
- "picnic": 106,
+ "camps": 238,
+ "picnic": 103,
  "whole, trails only": 58,
  "broken, trails only": 2,
  "provinces": [
@@ -260,7 +264,7 @@ zimbabwe 182 MB
   "Masvingo Province",
   "Matabeleland South Province"
  ],
- "seconds": 148,
+ "seconds": 88,
  "notes": {
   "route without a name": 10,
   "whole": 82,
@@ -272,35 +276,36 @@ zimbabwe 182 MB
 }
 mozambique 257 MB
      1s routes 0 ways needed 0
-   209s 4x4 ways 29 venues 0 provinces 12 roads 315127
-   209s ways 283119 route ways 0 areas 165 spots 104 towns 1629
-   213s routes kept 0 {}
-   213s with named trails 3
-   213s with reserve and park walks 21
-   214s 4x4 8 venues 0
+   121s 4x4 ways 29 venues 0 provinces 12 roads 315127
+   121s ways 283119 route ways 0 areas 165 spots 104 towns 1629
+   123s routes kept 0 {}
+   123s with named trails 3
+   123s with reserve and park walks 21
+   123s 4x4 8 venues 0
+   124s border check polygon (29, 104) -> (23, 95)
 {
  "code": "mozambique",
  "built": "2026-12-25",
- "trails": 21,
+ "trails": 18,
  "routes": 0,
- "named": 3,
- "areas": 18,
+ "named": 2,
+ "areas": 16,
  "kinds": {
-  "h": 21,
-  "o": 8
+  "h": 18,
+  "o": 5
  },
- "4x4 km": 334,
+ "4x4 km": 254,
  "4x4 evidence": {
-  "2": 3,
-  "3": 5
+  "3": 4,
+  "2": 1
  },
  "4x4 grades": {
-  "1": 3,
-  "2": 5
+  "2": 4,
+  "1": 1
  },
- "camps": 91,
- "picnic": 13,
- "whole, trails only": 3,
+ "camps": 84,
+ "picnic": 11,
+ "whole, trails only": 2,
  "broken, trails only": 0,
  "provinces": [
   "Likoma",
@@ -316,7 +321,7 @@ mozambique 257 MB
   "Manica Province",
   "Gaza Province"
  ],
- "seconds": 214,
+ "seconds": 124,
  "notes": {
   "whole": 11,
   "farm track or 4x4 route": 1,
@@ -327,12 +332,13 @@ mozambique 257 MB
 }
 new-zealand 408 MB
      2s routes 1665 ways needed 43984
-   225s 4x4 ways 301 venues 1 provinces 17 roads 357069
-   225s ways 199659 route ways 43984 areas 10458 spots 2252 towns 1313
-   313s routes kept 1556 {'whole': 1425, 'joined': 110, 'broken': 131, 'too short': 54, 'not in use': 16, 'route without a name': 39}
-   324s with named trails 2958
-   333s with reserve and park walks 3756
-   334s 4x4 59 venues 1
+   135s 4x4 ways 301 venues 1 provinces 17 roads 357069
+   135s ways 199659 route ways 43984 areas 10458 spots 2252 towns 1313
+   210s routes kept 1556 {'whole': 1425, 'joined': 110, 'broken': 131, 'too short': 54, 'not in use': 16, 'route without a name': 39}
+   218s with named trails 2958
+   223s with reserve and park walks 3756
+   224s 4x4 59 venues 1
+   224s border check polygon (3815, 2252) -> (3815, 2252)
 {
  "code": "new-zealand",
  "built": "2026-12-25",
@@ -383,7 +389,7 @@ new-zealand 408 MB
   "Manawatū-Whanganui",
   "Taranaki"
  ],
- "seconds": 335,
+ "seconds": 227,
  "notes": {
   "whole": 3195,
   "joined": 182,
@@ -398,43 +404,44 @@ new-zealand 408 MB
 }
 south-africa 426 MB
      2s routes 261 ways needed 2279
-   333s 4x4 ways 527 venues 16 provinces 9 roads 1451833
-   333s ways 432778 route ways 2279 areas 3719 spots 1759 towns 6685
-   349s routes kept 237 {'whole': 221, 'broken': 16, 'joined': 27, 'farm track or 4x4 route': 3, 'route without a name': 10, 'route outside this file': 3, 'too short': 8}
-   354s with named trails 603
-   362s with reserve and park walks 963
-   364s 4x4 144 venues 15
+   200s 4x4 ways 527 venues 16 provinces 9 roads 1451833
+   200s ways 432778 route ways 2279 areas 3719 spots 1759 towns 6685
+   212s routes kept 237 {'whole': 221, 'broken': 16, 'joined': 27, 'farm track or 4x4 route': 3, 'route without a name': 10, 'route outside this file': 3, 'too short': 8}
+   215s with named trails 603
+   220s with reserve and park walks 963
+   221s 4x4 144 venues 15
+   221s border check polygon (1107, 1759) -> (1100, 1748)
 {
  "code": "south-africa",
  "built": "2026-12-25",
- "trails": 963,
+ "trails": 959,
  "routes": 237,
- "named": 366,
- "areas": 360,
+ "named": 365,
+ "areas": 357,
  "kinds": {
-  "h": 907,
+  "h": 903,
   "c": 27,
   "m": 22,
   "r": 7,
-  "o": 144
+  "o": 141
  },
- "4x4 km": 2311,
+ "4x4 km": 2231,
  "4x4 evidence": {
   "1": 10,
-  "3": 64,
+  "3": 61,
   "2": 55,
   "null": 15
  },
  "4x4 grades": {
   "null": 23,
-  "2": 57,
-  "3": 16,
+  "2": 55,
+  "3": 15,
   "1": 45,
   "4": 3
  },
- "camps": 1216,
+ "camps": 1205,
  "picnic": 543,
- "whole, trails only": 569,
+ "whole, trails only": 568,
  "broken, trails only": 34,
  "provinces": [
   "Free State",
@@ -447,7 +454,7 @@ south-africa 426 MB
   "North West",
   "Limpopo"
  ],
- "seconds": 364,
+ "seconds": 222,
  "notes": {
   "whole": 783,
   "broken": 309,
