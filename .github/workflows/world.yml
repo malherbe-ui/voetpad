@@ -4,7 +4,7 @@ name: Build world trail data
 on:
   push:
     branches: [world]
-    paths: ['world/countries.txt', 'world/*.py', 'world/famous4.json', '.github/workflows/world.yml']
+    paths: ['world/countries.txt', 'world/*.py', 'world/famous4.json', 'world/waters.json', '.github/workflows/world.yml']
 permissions:
   contents: write
 concurrency: {group: world, cancel-in-progress: true}

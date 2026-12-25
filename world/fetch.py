@@ -15,6 +15,7 @@ def main(out, ids):
         print(i, os.path.getsize(f) // 10**6, 'MB', flush=True)
         r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build.py'), f, out, i.replace('/', '_')]).returncode
         if r: print('FAILED', i, r, flush=True); fail.append(i)
+        if subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fishhunt.py'), f, out, i.replace('/', '_')]).returncode: print('FAILED fishing and hunting', i, flush=True); fail.append(i + ' fh')
         os.remove(f)
     if fail: sys.exit(f'failed: {fail}')
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2:])
