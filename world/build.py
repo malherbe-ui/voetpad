@@ -86,6 +86,7 @@ log('routes', len(R), 'ways needed', len(need))
 G = {}                       # way id -> int32 [n,2] (1e-5 deg)
 Wm, Wg, Wi = [], [], []      # walkable ways: (class, name, sac, access), geometry, id
 AR, SP, PO, TW = [], [], collections.defaultdict(list), []
+ISO = {'swaziland': 'SZ', 'lesotho': 'LS', 'botswana': 'BW', 'namibia': 'NA', 'zimbabwe': 'ZW', 'mozambique': 'MZ', 'new-zealand': 'NZ', 'south-africa': 'ZA'}.get(CC); LAND = []; SEE = []
 F4, RD, PR, V4 = [], [], [], []      # 4x4 ways, roads for joining trails, provinces, 4x4 venues
 def co(nodes):
     return np.array([(round(n.lat * 1e5), round(n.lon * 1e5)) for n in nodes if n.location.valid()], dtype=np.int32).reshape(-1, 2)
@@ -117,6 +118,9 @@ for o in fp:
     if o.is_node():
         if not len(o.tags): continue
         t = o.tags
+        if t.get('name'):
+            sk = 'peak' if t.get('natural') == 'peak' else 'waterfall' if t.get('waterway') == 'waterfall' or t.get('natural') == 'waterfall' else 'cave' if t.get('natural') == 'cave_entrance' else 'view' if t.get('tourism') == 'viewpoint' else 'sight' if t.get('tourism') == 'attraction' or t.get('historic') == 'archaeological_site' else ''
+            if sk: SEE.append([t.get('name:en') or t['name'], sk, round(o.location.lat, 5), round(o.location.lon, 5), t.get('ele') or ''])
         if t.get('name') and venue4(t): V4.append((t['name'], round(o.location.lat * 1e5), round(o.location.lon * 1e5), web(t) or '', 'n%d' % o.id))
         if 'tourism' in t: spot(dict(t), round(o.location.lat, 5), round(o.location.lon, 5), 'n%d' % o.id)
         elif 'amenity' in t: poi(t, round(o.location.lat * 1e5), round(o.location.lon * 1e5))
@@ -149,6 +153,7 @@ for o in fp:
         t = o.tags; k = isarea(t); nme = t.get('name')
         if not nme: continue
         if t.get('boundary') == 'administrative' and t.get('admin_level') == '4': k = 'prov'
+        elif t.get('boundary') == 'administrative' and t.get('admin_level') == '2' and ISO and ISO in (t.get('ISO3166-1'), t.get('ISO3166-1:alpha2')): k = 'land'
         elif not k and venue4(t):
             try: q = co(next(iter(o.outer_rings()))).mean(0); V4.append((nme, int(q[0]), int(q[1]), web(t) or '', ('w' if o.from_way() else 'r') + str(o.orig_id())))
             except Exception: pass
@@ -158,6 +163,7 @@ for o in fp:
         try:
             for ou in o.outer_rings(): rs.append(co(ou))
         except Exception: continue
+        if rs and k == 'land': LAND.extend(rs); continue
         if rs and k == 'prov': PR.append((t.get('name:en') or nme, rs)); continue
         if rs: AR.append((k, ('w' if o.from_way() else 'r') + str(o.orig_id()), t.get('name:en') or nme, nme, rs, t.get('website') or '', t.get('access') or ''))
 log('4x4 ways', len(F4), 'venues', len(V4), 'provinces', len(PR), 'roads', len(RD))
@@ -381,7 +387,7 @@ def groups(ids, r):
     gr = collections.defaultdict(list)
     for a in range(len(ids)): gr[f(a)].append(ids[a])
     return gr.values()
-NUM = re.compile(r'\W*\d+\w?|[A-Za-z]\d?|(jeep|4 ?x ?4|4wd|4-wd) ?(track|road|trail|only|route)?s?|(farm|service|access|dirt|gravel|sand) (road|track)', re.I)
+NUM = re.compile(r'4x4 only\W.*|4x4 track \(.*|off-?road track|overgrown track|\W*\d+\w?|[A-Za-z]\d?|(jeep|4 ?x ?4|4wd|4-wd) ?(track|road|trail|only|route)?s?|(farm|service|access|dirt|gravel|sand) (road|track)', re.I)
 for n, ids in g3.items():
     if not n or NUM.fullmatch(n): continue
     ref = re.fullmatch(r'[A-Z]{1,3} ?\d{2,4}', n)
@@ -402,8 +408,17 @@ for n, la, lo, w, i in V4:
     if any(dm((la, lo), (a['lat'] * 1e5, a['lon'] * 1e5)) < (25000 if kn(a['n']) == kn(n) else 1000) for a in VE + [t for t in T if t['k'] == 'o']): continue
     VE.append({'id': 'v' + i, 'n': n, 'k': 'o', 'lat': round(la / 1e5, 5), 'lon': round(lo / 1e5, 5), 'nr': near(la, lo), 'pv': prov(la, lo), 'web': w, 'venue': 1})
 T += VE; x4 = [t for t in T if t['k'] == 'o']; log('4x4', len(x4), 'venues', len(VE))
+if LAND:                                              # only what starts inside the country itself
+    lg = prep(unary_union([Polygon(r).buffer(0) for r in LAND if len(r) > 3]).buffer(300)); inn = lambda a: lg.contains(Point(a['lat'] * 1e5, a['lon'] * 1e5))
+else: inn = lambda a: not PR or bool(a.get('pv') or prov(a['lat'] * 1e5, a['lon'] * 1e5))
+nb = (len(T), len(SP)); T = [t for t in T if inn(t)]; SP = [p for p in SP if inn(p)]; x4 = [t for t in T if t['k'] == 'o']
+SEE = [p for p in SEE if inn({'lat': p[2], 'lon': p[3]})]; TW = [q for q in TW if inn({'lat': q[0] / 1e5, 'lon': q[1] / 1e5})]
+log('border check', 'polygon' if LAND else 'provinces', nb, '->', (len(T), len(SP)))
+for t in T + SP:                                      # the reserve, park or concession it lies in
+    q = Point(t['lat'] * 1e5, t['lon'] * 1e5); r_ = [n for b, g, n in RG if b[0] <= q.x <= b[2] and b[1] <= q.y <= b[3] and g.contains(q)]
+    if r_: t['in'] = r_[:3]
 for s_ in SP: s_['nr'] = near(s_['lat'] * 1e5, s_['lon'] * 1e5); s_['pv'] = prov(s_['lat'] * 1e5, s_['lon'] * 1e5)
-json.dump({'code': CC, 'built': time.strftime('%Y-%m-%d'), 'trails': T, 'spots': SP, 'towns': [[n, round(a / 1e5, 4), round(b / 1e5, 4), k] for a, b, n, k in TW if k != 'suburb']},
+json.dump({'code': CC, 'built': time.strftime('%Y-%m-%d'), 'trails': T, 'spots': SP, 'sights': SEE, 'towns': [[n, round(a / 1e5, 4), round(b / 1e5, 4), k] for a, b, n, k in TW if k != 'suburb']},
           open(os.path.join(OUT, CC + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 S = {'code': CC, 'built': time.strftime('%Y-%m-%d'), 'trails': len(T) - len(x4), 'routes': sum(t['id'][0] == 'r' for t in T), 'named': sum(t['id'][0] == 'w' for t in T), 'areas': sum(t['id'][0] == 'a' for t in T),
      'kinds': dict(collections.Counter(t['k'] for t in T)), '4x4 km': round(sum(t.get('km', 0) for t in x4)), '4x4 evidence': dict(collections.Counter(t.get('ev') for t in x4)), '4x4 grades': dict(collections.Counter(t.get('g') for t in x4)), 'camps': sum(s['k'] == 't' for s in SP), 'picnic': sum(s['k'] == 'p' for s in SP),
