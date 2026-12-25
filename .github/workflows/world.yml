@@ -1,0 +1,31 @@
+# Builds the trail and 4x4 data of the countries listed in world/countries.txt.
+# Runs only on the "world" branch, when that list or the builder changes. The live app on "main" is never touched.
+name: Build world trail data
+on:
+  push:
+    branches: [world]
+    paths: ['world/countries.txt', 'world/*.py', 'world/famous4.json', '.github/workflows/world.yml']
+permissions:
+  contents: write
+concurrency: {group: world, cancel-in-progress: true}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: world}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install osmium numpy scipy shapely
+      - name: Build
+        run: |
+          set -o pipefail
+          mkdir -p world/raw
+          (python world/doc_nz.py world/raw; python world/fetch.py world/raw $(grep -v '^#' world/countries.txt)) 2>&1 | tee world/raw/log.txt
+      - name: Save
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add world/raw && git commit -m "Update trail data" && git push origin HEAD:world

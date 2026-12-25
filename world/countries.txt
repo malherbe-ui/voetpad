@@ -1,0 +1,9 @@
+# ids as used by download.geofabrik.de
+swaziland
+lesotho
+botswana
+namibia
+zimbabwe
+mozambique
+new-zealand
+south-africa
