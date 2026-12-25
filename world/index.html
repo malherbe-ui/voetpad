@@ -411,13 +411,13 @@ const top_=()=>$('sc').scrollTop=0;
 /* pages inside the sheet */
 let sc=0;
 function show(w){$('list').hidden=w!=='list';$('det').hidden=w!=='det';$('pane').hidden=w!=='pane';$('grab').querySelector('b').hidden=$('grab').querySelector('span').hidden=w!=='list';$('tabs').hidden=w==='det';$('actb').hidden=w!=='det'}
-function go(id){if(WORLD)loadLine(id);if(location.hash==='#t-'+id)route();else location.hash='t-'+id}
+function go(id){if(location.hash==='#t-'+id)route();else location.hash='t-'+id}
 function goSpot(s){spot=s;cur=null;if(location.hash.startsWith('#t-'))history.replaceState(null,'',location.pathname+location.search+'#place');ly.sel.clearLayers();spotPage()}
 function back(){if(location.hash.startsWith('#t-')||location.hash==='#place')history.replaceState(null,'',location.pathname+location.search+'#trails');route()}
 function route(){
  const id=location.hash.startsWith('#t-')?location.hash.slice(3):null,t=id&&T.find(x=>x.id===id);
  if(!t){const was=cur||spot;cur=spot=null;sel=null;ly.sel?.clearLayers();if(was){show(tab==='safety'||tab==='add'?'pane':'list');pins();lines();spots();if(!$('list').hidden)inView(1);$('sc').scrollTop=sc}return}
- if(!cur&&!spot)sc=$('sc').scrollTop;if(cur?.id!==t.id){draft=null;sel=null}spot=null;cur=t;show('det');if(!wide())setSnap('half');detail();pick(t);pins();lines();spots();top_();
+ if(!cur&&!spot)sc=$('sc').scrollTop;if(cur?.id!==t.id){draft=null;sel=null}spot=null;cur=t;show('det');if(!wide())setSnap('half');detail();pick(t);pins();lines();spots();top_();if(WORLD)loadLine(t.id);
 }
 function bar(t,exact){
  $('actb').innerHTML=`<a class="b p" href="${esc(drive(t,exact))}" target="_blank" rel="noopener">${ic('navigation')}Drive there</a>`+(t.r?`<button class="b" id="fv" aria-pressed="${!!mine.fav[t.id]}" aria-label="Save trail">${ic('heart')}</button><button class="b" id="tr">Report</button>`:'');
@@ -445,7 +445,7 @@ function detail(){
  ${k==='r'?'':c?note(c[0],{warn:'alert-triangle',care:'shield',ok:'shield-check'}[c[0]],{warn:'Safety alert',care:'Take care here',ok:'What visitors report'}[c[0]],`<p>${esc(c[1])}</p>${stale(c[2])?'<p><b>Older information.</b> Things may have changed, so ask before you go.</p>':''}<small>${esc(c[2][0].toUpperCase()+c[2].slice(1))}, ${link(c[4],c[3])}</small>`):t.s==='DOC'?note('no','info-circle','Check for alerts today',`<p>The Department of Conservation shows closures, slips and storm damage on the page of this track. ${link(t.u,'Open the official page')}</p>`):note('no','info-circle','No recent safety report found',`<p>That does not mean it is safe. Ask ${k==='o'?'at the gate or a local 4x4 club':'the owner or a local hiking club'}, and leave a report after your visit.</p>`)}
  ${pos?note('no','map-2','Approximate position',`<p>${pos}</p>`):''}
  <div class="act"><button class="b" id="dn" aria-pressed="${!!mine.done[t.id]}">${ic('circle-check','nf')}<span>${mine.done[t.id]?'Hiked':'Mark as hiked'}</span></button><a class="b" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.n+' '+(t.near||'')+' '+cn(t))}">${ic('photo')}Photos</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${t.lat.toFixed(3)},${t.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>
- ${exact&&k!=='r'?`<p class="mut">${!t.dr&&WORLD?'Drive there takes you to the pin, which is where the line on the map starts.':t.dr?.[2]==='p'?'Drive there takes you to the parking area closest to the trail.':'Drive there takes you to the road closest to the trail. No parking area is mapped.'} ${k==='o'?'':'Check with the owner which gate to use.'}</p>`:''}${here?`<p class="mut" id="kmh"></p>`:''}
+ ${exact&&k!=='r'?`<p class="mut">${!t.dr&&WORLD?'Drive there takes you to the pin, which is where the line on the map starts.':t.dr?.[2]==='p'?'Drive there takes you to the parking area closest to the trail.':'Drive there takes you to the road closest to the trail. No parking area is mapped.'} ${k==='o'||t.s==='DOC'?'':'Check with the owner which gate to use.'}</p>`:''}${here?`<p class="mut" id="kmh"></p>`:''}
  <div id="wx"></div>${fire(t.p,t)}<div id="gal"></div>
  <h3>${t.r.length>1?t.r.length+' routes':'Route'}</h3>
  ${L0&&t.r.length>1&&L0.some(x=>x[0]>=0)?'<p class="mut">Tap a route to see it on the map.</p>':''}
