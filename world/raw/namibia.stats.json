@@ -1,0 +1,54 @@
+{
+ "code": "namibia",
+ "built": "2026-12-25",
+ "trails": 174,
+ "routes": 39,
+ "named": 64,
+ "areas": 71,
+ "kinds": {
+  "h": 174,
+  "o": 57
+ },
+ "4x4 km": 2073,
+ "4x4 evidence": {
+  "2": 27,
+  "1": 5,
+  "3": 25
+ },
+ "4x4 grades": {
+  "2": 25,
+  "1": 17,
+  "3": 8,
+  "4": 5,
+  "null": 2
+ },
+ "camps": 697,
+ "picnic": 103,
+ "whole, trails only": 101,
+ "broken, trails only": 2,
+ "provinces": [
+  "Ohangwena",
+  "Erongo Region",
+  "Omusati",
+  "Kavango West",
+  "Oshikoto",
+  "Oshana",
+  "Khomas",
+  "Hardap",
+  "Zambezi",
+  "Otjozondjupa",
+  "Omaheke",
+  "Kunene Region",
+  "Karas",
+  "Kavango East"
+ ],
+ "seconds": 37,
+ "notes": {
+  "joined": 10,
+  "broken": 84,
+  "whole": 147,
+  "farm track or 4x4 route": 41,
+  "wildlife area, marked": 49,
+  "very large network, lines left out": 1
+ }
+}

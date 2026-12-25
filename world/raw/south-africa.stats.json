@@ -1,0 +1,56 @@
+{
+ "code": "south-africa",
+ "built": "2026-12-25",
+ "trails": 963,
+ "routes": 237,
+ "named": 366,
+ "areas": 360,
+ "kinds": {
+  "h": 907,
+  "c": 27,
+  "m": 22,
+  "r": 7,
+  "o": 144
+ },
+ "4x4 km": 2311,
+ "4x4 evidence": {
+  "1": 10,
+  "3": 64,
+  "2": 55,
+  "null": 15
+ },
+ "4x4 grades": {
+  "null": 23,
+  "2": 57,
+  "3": 16,
+  "1": 45,
+  "4": 3
+ },
+ "camps": 1216,
+ "picnic": 543,
+ "whole, trails only": 569,
+ "broken, trails only": 34,
+ "provinces": [
+  "Free State",
+  "KwaZulu-Natal",
+  "Eastern Cape",
+  "Mpumalanga",
+  "Western Cape",
+  "Northern Cape",
+  "Gauteng",
+  "North West",
+  "Limpopo"
+ ],
+ "seconds": 364,
+ "notes": {
+  "whole": 783,
+  "broken": 309,
+  "joined": 62,
+  "farm track or 4x4 route": 120,
+  "route without a name": 10,
+  "route outside this file": 3,
+  "too short": 8,
+  "wildlife area, marked": 37,
+  "very large network, lines left out": 17
+ }
+}

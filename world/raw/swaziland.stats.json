@@ -1,0 +1,31 @@
+{
+ "code": "swaziland",
+ "built": "2026-12-25",
+ "trails": 16,
+ "routes": 1,
+ "named": 6,
+ "areas": 9,
+ "kinds": {
+  "h": 16
+ },
+ "4x4 km": 0,
+ "4x4 evidence": {},
+ "4x4 grades": {},
+ "camps": 15,
+ "picnic": 5,
+ "whole, trails only": 7,
+ "broken, trails only": 0,
+ "provinces": [
+  "Shiselweni",
+  "Manzini Region",
+  "Lubombo",
+  "Hhohho Region"
+ ],
+ "seconds": 24,
+ "notes": {
+  "whole": 10,
+  "joined": 1,
+  "broken": 6,
+  "wildlife area, marked": 3
+ }
+}

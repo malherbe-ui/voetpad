@@ -1,0 +1,63 @@
+{
+ "code": "new-zealand",
+ "built": "2026-12-25",
+ "trails": 3756,
+ "routes": 1556,
+ "named": 1402,
+ "areas": 798,
+ "kinds": {
+  "h": 2923,
+  "c": 728,
+  "m": 104,
+  "r": 1,
+  "o": 59
+ },
+ "4x4 km": 912,
+ "4x4 evidence": {
+  "3": 9,
+  "1": 39,
+  "2": 10,
+  "null": 1
+ },
+ "4x4 grades": {
+  "1": 11,
+  "2": 6,
+  "3": 2,
+  "null": 40
+ },
+ "camps": 1669,
+ "picnic": 583,
+ "whole, trails only": 2781,
+ "broken, trails only": 177,
+ "provinces": [
+  "Chatham Islands",
+  "Northland",
+  "Nelson",
+  "Tasman",
+  "West Coast",
+  "Auckland",
+  "Wellington",
+  "Hawke's Bay",
+  "Marlborough",
+  "Gisborne",
+  "Bay of Plenty",
+  "Southland",
+  "Waikato",
+  "Otago",
+  "Canterbury",
+  "Manawatū-Whanganui",
+  "Taranaki"
+ ],
+ "seconds": 335,
+ "notes": {
+  "whole": 3195,
+  "joined": 182,
+  "broken": 619,
+  "too short": 54,
+  "not in use": 16,
+  "route without a name": 39,
+  "farm track or 4x4 route": 7,
+  "wildlife area, marked": 12,
+  "very large network, lines left out": 19
+ }
+}

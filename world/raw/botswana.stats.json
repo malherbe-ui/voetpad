@@ -1,0 +1,56 @@
+{
+ "code": "botswana",
+ "built": "2026-12-25",
+ "trails": 82,
+ "routes": 2,
+ "named": 19,
+ "areas": 61,
+ "kinds": {
+  "h": 82,
+  "o": 63
+ },
+ "4x4 km": 4416,
+ "4x4 evidence": {
+  "1": 23,
+  "2": 9,
+  "3": 31
+ },
+ "4x4 grades": {
+  "null": 22,
+  "1": 3,
+  "3": 7,
+  "2": 30,
+  "4": 1
+ },
+ "camps": 459,
+ "picnic": 61,
+ "whole, trails only": 20,
+ "broken, trails only": 1,
+ "provinces": [
+  "Kgalagadi District",
+  "Lobatse",
+  "Sowa Town",
+  "Selebi Phikwe",
+  "Francistown",
+  "North-East District",
+  "Kgatleng District",
+  "Kweneng District",
+  "South-East District",
+  "Gaborone",
+  "Jwaneng Town",
+  "Southern District",
+  "Chobe District",
+  "Central District",
+  "Ghanzi District",
+  "North-West District"
+ ],
+ "seconds": 72,
+ "notes": {
+  "whole": 80,
+  "joined": 8,
+  "farm track or 4x4 route": 2,
+  "broken": 65,
+  "wildlife area, marked": 11,
+  "very large network, lines left out": 5
+ }
+}
