@@ -691,8 +691,8 @@ const LL={},LS_={};let packs=0; // lists and line files already asked for
 const box=c=>L.latLngBounds([c.box[0],c.box[1]],[c.box[2],c.box[3]]),cbox=y=>y==='za'?L.latLngBounds([[-34.9,16.4],[-22.1,32.9]]):box(CN[y]);
 const wget=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()};
 async function worldStart(get){
- CI.push(...await get('data/index.json'));for(const c of CI)CN[c.cc]=c;
- const[t,p,...o]=await Promise.all([get('../trails.json'),get('../places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json`).catch(()=>null))]);
+ CI.push(...await get('data/index.json?v=4'));for(const c of CI)CN[c.cc]=c;
+ const[t,p,...o]=await Promise.all([get('../trails.json'),get('../places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json?v=4`).catch(()=>null))]);
  T=t;CI.filter(c=>c.cc!=='nz').forEach((c,i)=>{if(o[i]){LL[c.cc]=Promise.resolve();T=T.concat(o[i].t);pend.push(o[i])}});
  return[T,p.concat(...o.map(x=>x?.pl||[]))];
 }
@@ -703,10 +703,10 @@ function redraw(){labels();if(cur){detail();pick(cur,false)}else apply(1);lines(
 /* the list of a country, once */
 function list(y){
  if(y==='za'||LL[y])return LL[y];
- return LL[y]=wget(`data/${y}.json`).then(d=>{T=T.concat(d.t.map(z)).sort((a,b)=>a.n.localeCompare(b.n));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
+ return LL[y]=wget(`data/${y}.json?v=4`).then(d=>{T=T.concat(d.t.map(z)).sort((a,b)=>a.n.localeCompare(b.n));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
 }
 /* the drawn lines of a country, when you zoom in or open one of its trails */
-function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
+function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json?v=4`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
 function loadLine(id){const t=T.find(x=>x.id===id);if(t?.ln&&!LN.has(id))getLines(t.cc).then(()=>{if(cur?.id===id&&LN.has(id))pick(cur)})}
 function need(){if(!map||!CI.length)return;const b=map.getBounds(),q=map.getZoom();for(const c of CI){if(!b.intersects(box(c)))continue;if(q>=4.5)list(c.cc)?.catch?.(()=>{});if(q>=9.5)getLines(c.cc)}}
 async function worldReady(){
