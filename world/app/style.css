@@ -154,6 +154,7 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0}dt,dd{margin:0
  #tabs,#actb{inset:auto auto 0 0;width:440px}#fab{bottom:28px}
  #map{left:440px}#fd{align-items:center}#fd .fl{border-radius:18px}#toast{top:24px}
 }
-:root{--o:#8a3d6b}
+:root{--o:#8a3d6b;--f:#006d77;--g:#4a4f5c}
+.ru{margin:0 0 8px;padding-left:20px}.ru li{margin:0 0 7px}.ct h4{margin:10px 0 4px;font-size:16px}
 .ct{border-top:1px solid var(--line);padding:2px 0}.ct summary{font-weight:600;padding:12px 0;cursor:pointer;list-style-position:inside}.ct dl{margin:0 0 8px}.ct p{margin:0 0 8px}
 .leaflet-world-pane{pointer-events:none}

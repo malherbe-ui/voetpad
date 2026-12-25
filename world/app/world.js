@@ -9,7 +9,7 @@ async function worldStart(get){
  return[T,p.concat(...o.map(x=>x?.pl||[]))];
 }
 const pend=[];
-function take(d){for(const x of d.s||[]){x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
+function take(d){for(const x of d.s||[]){x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,...(fg(x)?[x.ty,x.near,x.p,x.k==='f'?'fishing angling':'hunting',...(x.sp||[])]:[]),cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
 function lineIn(l){for(const x of l){const g=x.l.map(q=>[q[0],dec(q[1])]);g.k=(x.k||[]).map(q=>[q[0],dec(q[1])]);g.b=L.latLngBounds(g.flatMap(q=>q[1]));LN.set(x.id,g)}TH.clear()}
 function redraw(){labels();if(cur){detail();pick(cur,false)}else apply(1);lines()}
 /* the list of a country, once */
@@ -30,7 +30,7 @@ async function worldReady(){
 function countries(){
  const f=$('fd'),sh=()=>{f.hidden=true;f.innerHTML=''},w=(n,a,b)=>n?`${n.toLocaleString('en-ZA')} ${n===1?a:b}`:'',za=T.filter(t=>!t.cc);
  f.innerHTML=`<div class="fl" role="dialog" aria-label="Countries"><div class="fh"><h2>Countries</h2><button class="ib" id="fx" aria-label="Close">${ic('x')}</button></div><div class="bd">${CI.map(c=>{const k={...c.k};let ca=c.camps;if(c.cc==='za'){for(const t of za)k[kind(t)]=(k[kind(t)]||0)+1;ca=SP.filter(s=>!s.cc&&s.k==='c').length}
-  return`<button class="near" data-y="${c.cc}"><b>${esc(c.n)}</b><small>${[w(k.h,'hike','hikes'),w(k.c,'cycle route','cycle routes'),w(k.o,'4x4 track','4x4 tracks'),w(ca,'campsite','campsites')].filter(Boolean).join(', ')}</small></button>`}).join('')}
+  return`<button class="near" data-y="${c.cc}"><b>${esc(c.n)}</b><small>${[w(k.h,'hike','hikes'),w(k.c,'cycle route','cycle routes'),w(k.o,'4x4 track','4x4 tracks'),w(ca,'campsite','campsites'),w(c.fish,'fishing place','fishing places'),w(c.hunt,'hunting place','hunting places')].filter(Boolean).join(', ')}</small></button>`}).join('')}
   <p class="mut" style="margin-top:16px">This is a test version. South Africa was checked by hand. The other countries come from public maps and, for New Zealand, the Department of Conservation. Few of those trails have safety notes yet.</p></div></div>`;f.hidden=false;
  for(const b of f.querySelectorAll('[data-y]'))b.onclick=()=>{const y=b.dataset.y;sh();wipe();self.nearOff?.();if(tab!=='explore'||cur||spot)setTab('explore');fitTo(cbox(y));Promise.resolve(list(y)).then(()=>apply()).catch(()=>{})};
  $('fx').onclick=sh;f.onclick=e=>{if(e.target===f)sh()};f.onkeydown=e=>{if(e.key==='Escape')sh()};$('fx').focus();
@@ -88,10 +88,40 @@ function worldSafety(){
  const m=map.getCenter(),here_=F.y||[...CI].sort((a,b)=>{const g=c=>{const q=cbox(c.cc);return q.contains(m)?0:dist(m.lat,m.lng,q.getCenter().lat,q.getCenter().lng)};return g(a)-g(b)})[0]?.cc,w=T.filter(t=>lvl(t)==='warn'&&(t.cc||'za')===here_).slice(0,40);
  $('pane').innerHTML=`<div class="pad"><h2>Safety</h2>
  ${note('warn','alert-triangle','Lion, elephant and buffalo country','<p>In parks and reserves with big game you may not walk without an armed ranger or guide. We left out paths inside those areas and hunting land. Do not follow other dashed lines on the map there.</p>')}
+ ${note('care','deer','Hunting season','<p>Hunters use some of the same land as walkers. Ask the reserve or farm whether a hunt is on, stay on the marked trail, wear bright clothes and keep dogs on a lead. Switch on Hunting above the map to see the places we know of. Most private hunting farms are not on any public map.</p>')}
  <h3>Emergency numbers and local advice</h3>${CI.map(c=>`<details class="ct"${c.cc===here_?' open':''}><summary>${esc(c.n)}</summary><dl>${c.em.map(e=>`<dt>${esc(e[0])}</dt><dd><a href="tel:${e[1].replace(/ /g,'')}">${esc(e[1])}</a></dd>`).join('')}</dl>${c.adv.map(a=>`<p>${esc(a)}</p>`).join('')}<p class="mut">${link(c.src[1],c.src[0])}, checked ${esc(c.src[2])}.</p></details>`).join('')}
  ${w.length?`<h3>Safety alerts in ${esc(CN[here_].n)}</h3>${w.map(t=>`<button class="near" data-t="${esc(t.id)}"><b>${esc(t.n)}</b><small>${esc(where(t))}</small></button>`).join('')}`:''}
+ <h3>Fishing and hunting rules</h3>${CI.map(c=>`<details class="ct"${c.cc===here_?' open':''}><summary>${esc(c.n)}</summary>${['f','g'].map(k=>`<h4>${K[k][0]}</h4>${rules(c.cc,k)}`).join('')}</details>`).join('')}
  <h3>On foot</h3><p>Hike in a group of at least four. Tell someone your route and when you will be back. Take water, a warm layer, a charged phone and a torch. Most of these places have no cellphone signal, so carry a paper map or a downloaded one. Turn back if the weather changes.</p>
  <h3>On 4x4 tracks</h3><p>Drive with a second vehicle in remote areas. Carry two spare tyres, a compressor, recovery gear, and fuel and water for a day more than you need. Never cross a river that runs strongly. If you get stuck, stay with the vehicle.</p>
  <h3>How notes are checked</h3><p>South African trails were checked against news, park notices and reviews in December 2026. In the other countries only the best-known trails and drives have a note so far. Each note shows its date and source. No note does not mean safe.</p></div>`;
  for(const b of $('pane').querySelectorAll('[data-t]'))b.onclick=()=>{tab='explore';for(const x of $('tabs').children)x.dataset.tab===tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');apply();go(b.dataset.t)};
+}
+
+/* fishing and hunting */
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],mlist=a=>{const n=a.map(m=>MN[m-1]);return n.length<3?n.join(' and '):n[0]+' to '+n.at(-1)};
+function rules(cc,k){const r=CN[cc]?.fh?.[k];if(!r)return'';return`<ul class="ru">${r[0].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${r[1].length?`Sources: ${r[1].map(x=>link(x[1],x[0])).join(', ')}. `:''}Checked 25 December 2026. Rules and prices change, so confirm before you go.</p>`}
+function shutNote(s,k){const m=new Date().getMonth()+1,own=s.shut,c=CN[s.cc||'za']?.fh?.[k+'s'],a=own?.includes(m)?own:c?.includes(m)?c:null;return a?note('warn','calendar-off','Closed season now',`<p>${k==='f'?'Fishing':'Trophy hunting'} ${own?'here':'in '+esc(cn(s))} is closed ${a.length>2?'from':'in'} ${mlist(a)}.</p>`):''}
+function placePage(s,k){
+ show('det');if(!wide())setSnap('half');const cc=s.cc||'za',f=k==='f',doc=s.s==='DOC',km2=s.ha?s.ha/100:0,q=encodeURIComponent(s.n+' '+s.lat+','+s.lon);
+ const nb=SP.filter(x=>x!==s&&(x.k===s.k||x.k==='c')&&Math.abs(x.lat-s.lat)<.3&&Math.abs(x.lon-s.lon)<.4).map(x=>[dist(s.lat,s.lon,x.lat,x.lon),x]).filter(x=>x[0]<25).sort((a,b)=>a[0]-b[0]),li=(h,a)=>a.length?`<h3>${h}</h3>${a.slice(0,4).map(([d,x])=>`<button class="near" data-sp="${SP.indexOf(x)}"><b>${esc(x.n)}</b><span>${d<1?'Under 1':Math.round(d)} km</span><small>${esc(x.ty||x.fa?.slice(0,4).join(', ')||'Facilities not recorded')}</small></button>`).join('')}`:'';
+ const facts=[f&&['fish','Fish',s.sp?s.sp.join(', '):'Not recorded. Ask locally or at a tackle shop.'],!f&&s.ha&&['map-2','Size',km2>=10?Math.round(km2).toLocaleString('en-ZA')+' km²':km2>=1?km2.toFixed(1)+' km²':Math.max(1,Math.round(s.ha))+' ha'],s.near&&['map-pin','Closest town',s.near]].filter(Boolean);
+ $('det').innerHTML=`<div class="hd"><button class="ib" id="bk" aria-label="Back to the list">${ic('arrow-left')}</button><div><h2>${esc(s.n)}</h2><p class="mut" style="margin:3px 0 0">${esc([s.ty,s.pl,cn(s)].filter(Boolean).join(', '))}</p></div></div><div class="pad" style="${kv(k)}">
+ ${shutNote(s,k)}${s.wild?note('warn','alert-triangle','Dangerous animals',`<p>Lion, elephant, buffalo, hippo or crocodile may live here. ${f?'Go with a local guide.':'Never walk here without the operator or an armed guide.'}</p>`):''}
+ ${s.x?`<p style="margin-top:12px">${esc(s.x)}</p>`:''}${s.sr?`<p class="mut">${link(s.sr[1],s.sr[0])}</p>`:''}
+ <ul class="fc">${facts.map(x=>`<li>${ic(x[0])}<span>${x[1]}<small>${esc(x[2])}</small></span></li>`).join('')}</ul>
+ ${s.ex?.length?`<h3>${doc?'Conditions':'Good to know'}</h3><ul class="ru">${s.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${doc&&!f?note('no','info-circle','Check the official page first',`<p>${s.ty.startsWith('Open')?'You need the free open permit.':'You need a permit for this block, and it may be booked or drawn by ballot.'} Dates and limits change.${s.yr?` The department last updated this entry in ${esc(s.yr)}.`:''}</p>`):!s.top?note('no','info-circle','Not confirmed',`<p>${f?'Someone marked this place on the public map. We have not checked that anyone may fish here. Ask the owner first.':'This comes from the public map. We have not checked that it is open, or registered. Ask for the permit papers before you pay.'}</p>`):''}
+ <div class="act">${s.ph?`<a class="b" href="tel:${esc(s.ph.split(/[;,]/)[0].replace(/[^+\d]/g,''))}">${ic('phone')}Call</a>`:''}${/^https?:/.test(s.w||'')?`<a class="b" href="${esc(s.w)}" target="_blank" rel="noopener">${ic('world')}${doc?'Official page':'Website'}</a>`:''}<a class="b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${ic('star')}Reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${s.lat.toFixed(3)},${s.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>
+ ${s.wt?'<p class="mut">The pin marks the water, not a gate. Drive there searches for it by name.</p>':!f&&s.ha>200?`<p class="mut">The pin is in the middle of the area, not at the entrance.${doc?'':' Drive there searches for it by name.'}</p>`:''}
+ <h3>${f?'Licence and seasons':'Permits and seasons'}, ${esc(cn(s))}</h3>${rules(cc,k)}
+ ${li('Camping nearby',nb.filter(x=>x[1].k==='c'))}${li(f?'More fishing nearby':'More hunting nearby',nb.filter(x=>x[1].k===s.k))}
+ <p class="mut" style="margin-top:20px">Position: ${doc?'Department of Conservation Te Papa Atawhai, CC BY':'OpenStreetMap'}.</p></div>`;
+ $('bk').onclick=back;for(const b of $('det').querySelectorAll('[data-sp]'))b.onclick=()=>goSpot(SP[+b.dataset.sp]);
+ bar({...s,near:s.p||s.near},!(s.wt||s.ha>200&&!doc));fitTo(L.latLng(s.lat,s.lon).toBounds(Math.max(5000,Math.min(60000,Math.sqrt(s.ha||0)*160))));spots();top_();
+}
+/* on a trail page: fishing close by, and hunting land the trail may touch */
+function outdoors(t,k){
+ if(k==='r'||t.pos!=='map')return'';const N=(q,r)=>SP.filter(s=>s.k===q&&Math.abs(s.lat-t.lat)<.6&&Math.abs(s.lon-t.lon)<.8).map(s=>[dist(t.lat,t.lon,s.lat,s.lon),s]).filter(([d,s])=>d<r(s)).sort((a,b)=>a[0]-b[0]),f=N('f',()=>12).slice(0,3),g=N('g',s=>/association/.test(s.ty)?0:2+Math.sqrt((s.ha||0)/314)).slice(0,2);
+ return(g.length&&k!=='o'?note('no','deer','Hunting land close by',`<p>${g.map(x=>esc(x[1].n)).join(' and ')}. Ask whether hunters are out, stay on the trail and wear bright clothes.</p>`):'')+(f.length?`<h3>Fishing nearby</h3>${f.map(([d,s])=>`<button class="near" data-sp="${SP.indexOf(s)}"><b>${esc(s.n)}</b><span>${d<1?'Under 1':Math.round(d)} km</span><small>${esc(s.sp?.join(', ')||s.ty)}</small></button>`).join('')}`:'')
 }

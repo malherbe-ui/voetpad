@@ -1,7 +1,7 @@
 import re,os,shutil,json
 R='/home/claude/';s=lambda f:open(R+'src/'+f).read()
 js=s('app.js')
-names=sorted(set(re.findall(r"ic\('([a-z0-9-]+)'",js+s('extra.js')+s('world.js')))|set(re.findall(r"'([a-z]+(?:-[a-z0-9]+)*)'",js))|{'adjustments-horizontal','minus'})
+names=sorted(set(re.findall(r"ic\('([a-z0-9-]+)'",js+s('extra.js')+s('world.js')))|set(re.findall(r"'([a-z]+(?:-[a-z0-9]+)*)'",js))|{'adjustments-horizontal','minus','map-pin','calendar-off','deer','fish'})
 d=R+'ic/package/icons/outline/';sy='';have=[]
 for n in names:
     if not os.path.exists(d+n+'.svg'): continue
@@ -44,7 +44,7 @@ os.makedirs(R+'app',exist_ok=True);open(R+'app/index.html','w').write(page(1))
 import sys
 if 'world' in sys.argv:
     d=R+'wsite/world/';os.makedirs(d+'gl',exist_ok=True);os.makedirs(d+'data',exist_ok=True)
-    h=page(2).replace('content="Voetpad"','content="Voetpad World"').replace('show all of South Africa','show Southern Africa').replace(META,'Test version of Voetpad with hiking and cycling trails, 4x4 tracks, campsites and picnic spots in South Africa, its neighbours and New Zealand.')
+    h=page(2).replace('content="Voetpad"','content="Voetpad World"').replace('show all of South Africa','show Southern Africa').replace(META,'Test version of Voetpad with hiking and cycling trails, 4x4 tracks, campsites, picnic spots, fishing and hunting places in South Africa, its neighbours and New Zealand.')
     open(d+'index.html','w').write(h)
     g=R+'gl/'
     for a,b in [('x5/package/dist/maplibre-gl.js','maplibre-gl.js'),('x5/package/dist/maplibre-gl.css','maplibre-gl.css'),('x-maplibre-maplibre-gl-leaflet/package/leaflet-maplibre-gl.js','leaflet-maplibre-gl.js'),('x-maplibre-contour/package/dist/index.min.js','contour.js')]: shutil.copy(g+a,d+'gl/'+b)

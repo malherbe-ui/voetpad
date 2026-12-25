@@ -17,7 +17,7 @@ function appStart(){
  off=()=>{if(!close)return;close=false;press(false);if(was){Object.assign(lay,was);was=null;chips()}},
  stop=()=>{if(w!=null)navigator.geolocation.clearWatch(w);w=null;off();here=last=null;dot?.remove();ring?.remove();dot=ring=null},
  away=()=>{const e=$('kmh');if(e&&cur&&here)e.textContent=`${kmt(dist(...here,cur.lat,cur.lon))} from you in a straight line.`};
- self.nearOff=off;
+ self.nearOff=off;self.nearLay=(k,v)=>{if(was)was[k]=v}; // a layer chosen while Near me is on stays on afterwards
  const start=quiet=>{if(!navigator.geolocation){if(!quiet)say('This phone cannot share its position');return}if(!quiet)say('Finding you. Tap Allow if your phone asks.');G.classList.add('busy');let first=true;
   w=navigator.geolocation.watchPosition(p=>{const c=[p.coords.latitude,p.coords.longitude];here=c;G.classList.remove('busy');
    if(!dot){ring=L.circle(c,{radius:p.coords.accuracy,weight:1,color:'#1b5fb0',fillOpacity:.12,interactive:false}).addTo(map);dot=L.circleMarker(c,{radius:9,weight:3,color:'#fff',fillColor:'#1b6fe0',fillOpacity:1,interactive:false,pane:'pins'}).addTo(map)}
