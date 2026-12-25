@@ -412,13 +412,13 @@ if LAND:                                              # only what starts inside 
     lg = prep(unary_union([Polygon(r).buffer(0) for r in LAND if len(r) > 3]).buffer(300)); inn = lambda a: lg.contains(Point(a['lat'] * 1e5, a['lon'] * 1e5))
 else: inn = lambda a: not PR or bool(a.get('pv') or prov(a['lat'] * 1e5, a['lon'] * 1e5))
 nb = (len(T), len(SP)); T = [t for t in T if inn(t)]; SP = [p for p in SP if inn(p)]; x4 = [t for t in T if t['k'] == 'o']
-SEE = [p for p in SEE if inn({'lat': p[2], 'lon': p[3]})]; TW = [q for q in TW if inn({'lat': q[0] / 1e5, 'lon': q[1] / 1e5})]
+SEE = [p for p in SEE if inn({'lat': p[2], 'lon': p[3]})]; TWN = [q for q in TW if inn({'lat': q[0] / 1e5, 'lon': q[1] / 1e5})]
 log('border check', 'polygon' if LAND else 'provinces', nb, '->', (len(T), len(SP)))
 for t in T + SP:                                      # the reserve, park or concession it lies in
     q = Point(t['lat'] * 1e5, t['lon'] * 1e5); r_ = [n for b, g, n in RG if b[0] <= q.x <= b[2] and b[1] <= q.y <= b[3] and g.contains(q)]
     if r_: t['in'] = r_[:3]
 for s_ in SP: s_['nr'] = near(s_['lat'] * 1e5, s_['lon'] * 1e5); s_['pv'] = prov(s_['lat'] * 1e5, s_['lon'] * 1e5)
-json.dump({'code': CC, 'built': time.strftime('%Y-%m-%d'), 'trails': T, 'spots': SP, 'sights': SEE, 'towns': [[n, round(a / 1e5, 4), round(b / 1e5, 4), k] for a, b, n, k in TW if k != 'suburb']},
+json.dump({'code': CC, 'built': time.strftime('%Y-%m-%d'), 'trails': T, 'spots': SP, 'sights': SEE, 'towns': [[n, round(a / 1e5, 4), round(b / 1e5, 4), k] for a, b, n, k in TWN if k != 'suburb']},
           open(os.path.join(OUT, CC + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 S = {'code': CC, 'built': time.strftime('%Y-%m-%d'), 'trails': len(T) - len(x4), 'routes': sum(t['id'][0] == 'r' for t in T), 'named': sum(t['id'][0] == 'w' for t in T), 'areas': sum(t['id'][0] == 'a' for t in T),
      'kinds': dict(collections.Counter(t['k'] for t in T)), '4x4 km': round(sum(t.get('km', 0) for t in x4)), '4x4 evidence': dict(collections.Counter(t.get('ev') for t in x4)), '4x4 grades': dict(collections.Counter(t.get('g') for t in x4)), 'camps': sum(s['k'] == 't' for s in SP), 'picnic': sum(s['k'] == 'p' for s in SP),
