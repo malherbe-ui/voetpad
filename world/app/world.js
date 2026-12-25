@@ -1,0 +1,97 @@
+/* world test version: country packs, world map, country picker */
+const LL={},LS_={};let packs=0; // lists and line files already asked for
+const box=c=>L.latLngBounds([c.box[0],c.box[1]],[c.box[2],c.box[3]]),cbox=y=>y==='za'?L.latLngBounds([[-34.9,16.4],[-22.1,32.9]]):box(CN[y]);
+const wget=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()};
+async function worldStart(get){
+ CI.push(...await get('data/index.json'));for(const c of CI)CN[c.cc]=c;
+ const[t,p,...o]=await Promise.all([get('../trails.json'),get('../places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json`).catch(()=>null))]);
+ T=t;CI.filter(c=>c.cc!=='nz').forEach((c,i)=>{if(o[i]){LL[c.cc]=Promise.resolve();T=T.concat(o[i].t);pend.push(o[i])}});
+ return[T,p.concat(...o.map(x=>x?.pl||[]))];
+}
+const pend=[];
+function take(d){for(const x of d.s||[]){x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
+function lineIn(l){for(const x of l){const g=x.l.map(q=>[q[0],dec(q[1])]);g.k=(x.k||[]).map(q=>[q[0],dec(q[1])]);g.b=L.latLngBounds(g.flatMap(q=>q[1]));LN.set(x.id,g)}TH.clear()}
+function redraw(){labels();if(cur){detail();pick(cur,false)}else apply(1);lines()}
+/* the list of a country, once */
+function list(y){
+ if(y==='za'||LL[y])return LL[y];
+ return LL[y]=wget(`data/${y}.json`).then(d=>{T=T.concat(d.t.map(z)).sort((a,b)=>a.n.localeCompare(b.n));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
+}
+/* the drawn lines of a country, when you zoom in or open one of its trails */
+function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
+function loadLine(id){const t=T.find(x=>x.id===id);if(t?.ln&&!LN.has(id))getLines(t.cc).then(()=>{if(cur?.id===id&&LN.has(id))pick(cur)})}
+function need(){if(!map||!CI.length)return;const b=map.getBounds(),q=map.getZoom();for(const c of CI){if(!b.intersects(box(c)))continue;if(q>=4.5)list(c.cc)?.catch?.(()=>{});if(q>=9.5)getLines(c.cc)}}
+async function worldReady(){
+ try{const[l,s,p]=await Promise.all(['../lines.json','../spots.json','../peaks.json'].map(wget));lineIn(l);for(const x of s)x.z=fold(x.n||'picnic');SP=s;PK=p}catch{say('Some map layers did not load')}
+ pend.forEach(take);pend.length=0;redraw();const h=location.hash.match(/^#t-(\w\w)-/);
+ $('wc').onclick=countries;if(h&&CN[h[1]])loadLine(location.hash.slice(3));
+ setTimeout(()=>list('nz')?.catch?.(()=>{}),h?.[1]==='nz'?0:1500);
+}
+function countries(){
+ const f=$('fd'),sh=()=>{f.hidden=true;f.innerHTML=''},w=(n,a,b)=>n?`${n.toLocaleString('en-ZA')} ${n===1?a:b}`:'',za=T.filter(t=>!t.cc);
+ f.innerHTML=`<div class="fl" role="dialog" aria-label="Countries"><div class="fh"><h2>Countries</h2><button class="ib" id="fx" aria-label="Close">${ic('x')}</button></div><div class="bd">${CI.map(c=>{const k={...c.k};let ca=c.camps;if(c.cc==='za'){for(const t of za)k[kind(t)]=(k[kind(t)]||0)+1;ca=SP.filter(s=>!s.cc&&s.k==='c').length}
+  return`<button class="near" data-y="${c.cc}"><b>${esc(c.n)}</b><small>${[w(k.h,'hike','hikes'),w(k.c,'cycle route','cycle routes'),w(k.o,'4x4 track','4x4 tracks'),w(ca,'campsite','campsites')].filter(Boolean).join(', ')}</small></button>`}).join('')}
+  <p class="mut" style="margin-top:16px">This is a test version. South Africa was checked by hand. The other countries come from public maps and, for New Zealand, the Department of Conservation. Few of those trails have safety notes yet.</p></div></div>`;f.hidden=false;
+ for(const b of f.querySelectorAll('[data-y]'))b.onclick=()=>{const y=b.dataset.y;sh();wipe();self.nearOff?.();if(tab!=='explore'||cur||spot)setTab('explore');fitTo(cbox(y));Promise.resolve(list(y)).then(()=>apply()).catch(()=>{})};
+ $('fx').onclick=sh;f.onclick=e=>{if(e.target===f)sh()};f.onkeydown=e=>{if(e.key==='Escape')sh()};$('fx').focus();
+}
+/* topographic world map in the same light style, drawn on the phone from OpenFreeMap tiles */
+const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>n(Error(u));document.head.append(s)});
+async function worldMap(){
+ const plain=()=>{if(ly.gl||map.hasLayer(ly.tile))return;map.addLayer(ly.tile);$('tl')?.setAttribute('aria-pressed','true')};
+ try{
+  const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))throw Error('webgl');
+  const l=document.createElement('link');l.rel='stylesheet';l.href='gl/maplibre-gl.css';document.head.append(l);
+  await script('gl/maplibre-gl.js');await Promise.all([script('gl/leaflet-maplibre-gl.js'),script('gl/contour.js')]);
+  const D=new mlcontour.DemSource({url:'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',encoding:'terrarium',maxzoom:13,worker:true,cacheSize:60,timeoutMs:20000});D.setupMaplibre(maplibregl);
+  const g=(L.maplibreGL||MaplibreGLLeaflet.maplibreGL)({style:style(D),pane:'world',interactive:false,padding:.12,attributionControl:{customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>'},fadeDuration:0,maxTileCacheSize:60});
+  g.addTo(map);const pane=map.getPane('world');let ok=false,bad=false;const sync=()=>{const on=navigator.onLine&&!bad;pane.style.display=on&&!map.hasLayer(ly.tile)?'':'none';ly.gl=on?g:null;labels()};
+  sync();addEventListener('online',sync);addEventListener('offline',sync);map.on('layeradd layerremove',e=>{if(e.layer===ly.tile)sync()});
+  const m=g.getMaplibreMap(),lost=()=>{if(ok||bad)return;bad=true;sync();plain()};m.on('sourcedata',e=>{if(e.sourceId==='ofm'&&e.tile&&!ok){ok=true;if(bad){bad=false;map.removeLayer(ly.tile);sync()}}});
+  m.on('error',e=>{if(!ok&&/openfreemap/.test(e.error?.message||e.error?.url||''))lost()});setTimeout(()=>navigator.onLine&&lost(),15000);
+ }catch(e){console.warn('world map',e.message);plain()}
+}
+function style(D){
+ const n=['coalesce',['get','name:en'],['get','name:latin'],['get','name']],s='ofm',f=(id,sl,flt,paint,x)=>({id,type:'fill',source:s,'source-layer':sl,...(flt?{filter:flt}:{}),paint,...x}),
+ ln=(id,sl,flt,paint,x)=>({id,type:'line',source:s,'source-layer':sl,...(flt?{filter:flt}:{}),layout:{'line-cap':'round','line-join':'round'},paint,...x}),is=(k,...v)=>['match',['get',k],v,true,false],Z=(...a)=>['interpolate',['exponential',1.5],['zoom'],...a],
+ tx=(id,sl,flt,layout,paint,x)=>({id,type:'symbol',source:s,'source-layer':sl,...(flt?{filter:flt}:{}),layout:{'text-field':n,'text-font':['Noto Sans Regular'],'text-max-width':8,...layout},paint:{'text-halo-color':'rgba(255,255,255,.9)','text-halo-width':1.3,...paint},...x}),
+ road=(id,cls,col,cas,mz,w)=>[ln(id+'c','transportation',['all',is('class',...cls),['!=',['get','brunnel'],'tunnel']],{'line-color':cas,'line-width':Z(...w.map((v,i)=>i%2?v+1.4:v))},{minzoom:Math.max(mz,11)}),ln(id,'transportation',is('class',...cls),{'line-color':['step',['zoom'],cas,11,col],'line-width':Z(...w)},{minzoom:mz})];
+ return{version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{ofm:{type:'vector',url:'https://tiles.openfreemap.org/planet'},dem:{type:'raster-dem',encoding:'terrarium',tiles:[D.sharedDemProtocolUrl],maxzoom:13,tileSize:256},ct:{type:'vector',tiles:[D.contourProtocolUrl({thresholds:{11:[100,500],12:[50,250],13:[20,100],15:[10,50]},elevationKey:'ele',levelKey:'level',contourLayer:'contours'})],maxzoom:15}},layers:[
+ {id:'bg',type:'background',paint:{'background-color':'#fdfdfb'}},
+ f('lc','landcover',null,{'fill-color':['match',['get','class'],'wood','#dfecc9','grass','#edf3e1','sand','#f6efdc','wetland','#e3f0ee','ice','#ffffff','farmland','#f8f8f1','rock','#f1f0ec','#fdfdfb'],'fill-antialias':false}),
+ f('lu','landuse',is('class','residential','suburb','neighbourhood','commercial','industrial','retail'),{'fill-color':'#e9e9e6'}),
+ f('pk','park',null,{'fill-color':'#dcebc4','fill-opacity':.55}),
+ {id:'hs',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':['interpolate',['linear'],['zoom'],4,.38,10,.32,14,.18],'hillshade-shadow-color':'#5d6b62','hillshade-highlight-color':'#ffffff','hillshade-accent-color':'#8b958c'}},
+ ln('pl','park',null,{'line-color':'#a9c383','line-width':Z(6,.5,14,1.4)}),
+ {id:'cm',type:'line',source:'ct','source-layer':'contours',minzoom:11,filter:['==',['get','level'],0],paint:{'line-color':'#b99b74','line-width':.5,'line-opacity':.55}},
+ {id:'cM',type:'line',source:'ct','source-layer':'contours',minzoom:11,filter:['>',['get','level'],0],paint:{'line-color':'#a88455','line-width':1,'line-opacity':.65}},
+ f('wa','water',['!=',['get','brunnel'],'tunnel'],{'fill-color':['match',['get','class'],'ocean','#cfe8f7','#bee3fb']}),
+ ln('ww','waterway',null,{'line-color':'#86c5cf','line-width':Z(8,.5,12,1.1,16,3)},{minzoom:7}),
+ ln('b4','boundary',['all',['==',['get','admin_level'],4],['!=',['get','maritime'],1]],{'line-color':'#a9a9a9','line-width':1,'line-dasharray':[4,3]},{minzoom:4}),
+ ln('b2','boundary',['all',['==',['get','admin_level'],2],['!=',['get','maritime'],1]],{'line-color':'#7d7d7d','line-width':Z(3,.8,8,1.6),'line-dasharray':[6,2,1.5,2]}),
+ ln('rl','transportation',is('class','rail'),{'line-color':'#a9a4a4','line-width':1,'line-dasharray':[5,3]},{minzoom:10}),
+ ln('pa','transportation',is('class','path'),{'line-color':'#b98f5a','line-width':Z(12,.7,16,1.6),'line-dasharray':[2.5,2]},{minzoom:12.5}),
+ ln('tr','transportation',is('class','track'),{'line-color':'#a98b62','line-width':Z(11,.6,16,2),'line-dasharray':[5,2]},{minzoom:11}),
+ ...road('mi',['minor','service'],'#ffffff','#cdcdca',12,[12,.5,14,2,16,6]),...road('te',['tertiary'],'#ffffff','#c2c2bf',9,[9,.6,12,1.6,14,3.6,16,8]),...road('se',['secondary'],'#ffffff','#b7b9ba',8,[8,.6,12,2,14,4,16,9]),...road('pr',['primary'],'#f4f4f2','#a3a6a8',6,[6,.6,10,1.6,14,5,16,11]),...road('mo',['motorway','trunk'],'#dfe0e1','#8a8d90',5,[5,.8,10,2.2,14,6,16,13]),
+ {id:'ctx',type:'symbol',source:'ct','source-layer':'contours',minzoom:12.5,filter:['>',['get','level'],0],layout:{'symbol-placement':'line','text-size':9.5,'text-field':['to-string',['get','ele']],'text-font':['Noto Sans Regular']},paint:{'text-color':'#96744a','text-halo-color':'rgba(255,255,255,.85)','text-halo-width':1.2}},
+ tx('wn','waterway',null,{'symbol-placement':'line','text-size':11,'text-font':['Noto Sans Italic']},{'text-color':'#3f7f95'},{minzoom:11}),
+ tx('wl','water_name',null,{'text-size':11.5,'text-font':['Noto Sans Italic']},{'text-color':'#3f7f95'}),
+ tx('rn','transportation_name',null,{'symbol-placement':'line','text-size':10.5},{'text-color':'#5b5d5f'},{minzoom:13.5}),
+ tx('pn','park',['==',['geometry-type'],'Point'],{'text-size':11,'text-font':['Noto Sans Italic']},{'text-color':'#4c7431'},{minzoom:8}),
+ tx('pe','mountain_peak',['has','name'],{'text-size':10.5,'text-field':['concat','▲ ',n,['case',['has','ele'],['concat',' ',['to-string',['get','ele']],' m'],'']],'text-anchor':'left','text-offset':[0,0]},{'text-color':'#6d4f2c'},{minzoom:10}),
+ tx('p4','place',is('class','village','hamlet','suburb'),{'text-size':Z(9,10,14,13)},{'text-color':'#4a4c4e'},{minzoom:9.5}),
+ tx('p3','place',is('class','town'),{'text-size':Z(7,10.5,14,15)},{'text-color':'#2f3133'},{minzoom:7}),
+ tx('p2','place',is('class','city'),{'text-size':Z(4,10.5,12,18),'text-font':['Noto Sans Bold']},{'text-color':'#222426'},{minzoom:4}),
+ tx('p1','place',is('class','country'),{'text-size':Z(2,10,6,15),'text-font':['Noto Sans Bold'],'text-letter-spacing':.06},{'text-color':'#5a5c5e'},{maxzoom:7.5})]};
+}
+function worldSafety(){
+ const m=map.getCenter(),here_=F.y||[...CI].sort((a,b)=>{const g=c=>{const q=cbox(c.cc);return q.contains(m)?0:dist(m.lat,m.lng,q.getCenter().lat,q.getCenter().lng)};return g(a)-g(b)})[0]?.cc,w=T.filter(t=>lvl(t)==='warn'&&(t.cc||'za')===here_).slice(0,40);
+ $('pane').innerHTML=`<div class="pad"><h2>Safety</h2>
+ ${note('warn','alert-triangle','Lion, elephant and buffalo country','<p>In parks and reserves with big game you may not walk without an armed ranger or guide. We left out paths inside those areas and hunting land. Do not follow other dashed lines on the map there.</p>')}
+ <h3>Emergency numbers and local advice</h3>${CI.map(c=>`<details class="ct"${c.cc===here_?' open':''}><summary>${esc(c.n)}</summary><dl>${c.em.map(e=>`<dt>${esc(e[0])}</dt><dd><a href="tel:${e[1].replace(/ /g,'')}">${esc(e[1])}</a></dd>`).join('')}</dl>${c.adv.map(a=>`<p>${esc(a)}</p>`).join('')}<p class="mut">${link(c.src[1],c.src[0])}, checked ${esc(c.src[2])}.</p></details>`).join('')}
+ ${w.length?`<h3>Safety alerts in ${esc(CN[here_].n)}</h3>${w.map(t=>`<button class="near" data-t="${esc(t.id)}"><b>${esc(t.n)}</b><small>${esc(where(t))}</small></button>`).join('')}`:''}
+ <h3>On foot</h3><p>Hike in a group of at least four. Tell someone your route and when you will be back. Take water, a warm layer, a charged phone and a torch. Most of these places have no cellphone signal, so carry a paper map or a downloaded one. Turn back if the weather changes.</p>
+ <h3>On 4x4 tracks</h3><p>Drive with a second vehicle in remote areas. Carry two spare tyres, a compressor, recovery gear, and fuel and water for a day more than you need. Never cross a river that runs strongly. If you get stuck, stay with the vehicle.</p>
+ <h3>How notes are checked</h3><p>South African trails were checked against news, park notices and reviews in December 2026. In the other countries only the best-known trails and drives have a note so far. Each note shows its date and source. No note does not mean safe.</p></div>`;
+ for(const b of $('pane').querySelectorAll('[data-t]'))b.onclick=()=>{tab='explore';for(const x of $('tabs').children)x.dataset.tab===tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');apply();go(b.dataset.t)};
+}
