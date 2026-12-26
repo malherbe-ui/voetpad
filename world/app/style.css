@@ -158,3 +158,5 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0}dt,dd{margin:0
 .ru{margin:0 0 8px;padding-left:20px}.ru li{margin:0 0 7px}.ct h4{margin:10px 0 4px;font-size:16px}
 .ct{border-top:1px solid var(--line);padding:2px 0}.ct summary{font-weight:600;padding:12px 0;cursor:pointer;list-style-position:inside}.ct dl{margin:0 0 8px}.ct p{margin:0 0 8px}
 .leaflet-world-pane{pointer-events:none}
+
+.cx{padding:10px 0 12px;border-top:1px solid var(--line)}.cx:first-of-type{border-top:0;padding-top:2px}.cx b{display:block}.cx small{display:block;color:var(--mut)}.cx p{margin:3px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.cx .act{margin-top:8px}

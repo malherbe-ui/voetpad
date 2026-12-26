@@ -3,6 +3,7 @@ import json, re, math, os, collections
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from fhnotes import WATERS, HUNTR, HR, SHUT, BAD
+from farms import FARMS, NT, RIGHTS
 fold = lambda s: re.sub(r'[^a-z0-9]+', ' ', __import__('unicodedata').normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()).strip()
 def dist(a, b, c, d): return 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(c - a) / 2) ** 2 + math.cos(math.radians(a)) * math.cos(math.radians(c)) * math.sin(math.radians(d - b) / 2) ** 2))
 strip = lambda s: re.sub(r'\s+', ' ', re.sub(r'<[^>]*(>|$)', '', s or '')).strip()
@@ -65,7 +66,7 @@ def fishhunt(cc, src, R, towns, BIGR, doc):
         if re.search('charter', n, re.I): ty = 'Fishing charters'
         if not n: n = ('Fishing in ' + r) if r else 'Fishing spot near ' + nr
         cond = 'permit' if t.get('fishing') == 'permit' or t.get('access') == 'permit' else None
-        put({'k': 'f', 'n': n, 'lat': e['lat'], 'lon': e['lon'], 'ty': ty, 'pl': r, 'near': nr, 'p': e.get('pv'), 'w': web(t), 'ph': t.get('phone') or t.get('contact:phone'), 'ex': [x for x in (fee(t), 'You need a permit here' if cond else None, 'Members or customers only' if t.get('access') in ('customers', 'members') else None) if x], 'wild': 1 if cc != 'nz' and any(BIGR.search(x) for x in e.get('in', [])) else 0, 'ev': 2 if e['tag'] else 1})
+        put({'k': 'f', 'n': n, 'lat': e['lat'], 'lon': e['lon'], 'ty': ty, 'pl': r, 'near': nr, 'p': e.get('pv'), 'w': web(t), 'ph': t.get('phone') or t.get('contact:phone') or t.get('contact:mobile'), 'em': t.get('email') or t.get('contact:email'), 'ex': [x for x in (fee(t), 'You need a permit here' if cond else None, 'Members or customers only' if t.get('access') in ('customers', 'members') else None) if x], 'wild': 1 if cc != 'nz' and any(BIGR.search(x) for x in e.get('in', [])) else 0, 'ev': 2 if e['tag'] else 1})
         known.append((e['lat'], e['lon'], fold(e['n'])))
     # 3. hunting
     hk = []
@@ -73,7 +74,7 @@ def fishhunt(cc, src, R, towns, BIGR, doc):
         for n, rx in HUNTR:
             e = find(rx, 'leisure')
             if not e: miss.append(n); continue
-            put({'k': 'g', 'n': n, 'lat': e['lat'], 'lon': e['lon'], 'ty': 'Provincial reserve with hunts', 'ha': e.get('ha'), 'p': e.get('pv'), 'sr': HR, 'top': 1, 'x': 'The province sells hunts here, roughly from May to September. Some reserves close to other visitors then. Phone the reserve before you plan a hunt or a hike.'}); hk.append((e['lat'], e['lon'], fold(n)))
+            put({'k': 'g', 'n': n, 'lat': e['lat'], 'lon': e['lon'], 'ty': 'Provincial reserve with hunts', 'ha': e.get('ha'), 'p': e.get('pv'), 'sr': HR, 'top': 1, 'x': 'The province sells hunts here, roughly from May to September. Some reserves close to other visitors then. Phone the reserve before you plan a hunt or a hike.' + (' One outfitter, Graham Sales Safaris, holds the hunting rights here.' if n in RIGHTS else '')}); hk.append((e['lat'], e['lon'], fold(n)))
     for e in sorted(d['hunt'], key=lambda e: -e.get('ha', 0)):
         t = e['t']; n = strip(e['n']); why = None
         if nogo(e): why = 'no-go province'
@@ -86,7 +87,15 @@ def fishhunt(cc, src, R, towns, BIGR, doc):
         st = re.search('safari area|coutada|hunting (area|block|concession)|wildlife management', n, re.I)
         ty = "Hunters' association" if ASSOC.search(n) else ('Hunting concession' if re.search('coutada', n, re.I) else 'State safari area' if cc == 'zw' else 'Hunting block') if st else 'Hunting farm, lodge or outfitter'
         n = n.rstrip('.'); n = 'Hunting camp near ' + near(e['lat'], e['lon']) if n == 'Hunting Camp' else n.replace('Coutada Official', 'Coutada Oficial')
-        put({'k': 'g', 'n': n, 'lat': e['lat'], 'lon': e['lon'], 'ty': ty, 'ha': e.get('ha'), 'p': e.get('pv'), 'pl': next((x for x in e.get('in', []) if 'Biosphere' not in x), None), 'w': web(t), 'ph': t.get('phone') or t.get('contact:phone'), 'wild': 1 if st and cc != 'nz' else 0}); hk.append((e['lat'], e['lon'], fold(n)))
+        put({'k': 'g', 'n': n, 'lat': e['lat'], 'lon': e['lon'], 'ty': ty, 'ha': e.get('ha'), 'p': e.get('pv'), 'pl': next((x for x in e.get('in', []) if 'Biosphere' not in x), None), 'w': web(t), 'ph': t.get('phone') or t.get('contact:phone') or t.get('contact:mobile'), 'em': t.get('email') or t.get('contact:email'), 'wild': 1 if st and cc != 'nz' else 0}); hk.append((e['lat'], e['lon'], fold(n)))
+    nt = collections.Counter()
+    for c, n, la, lo, ap, nr, ph, em, w, x in FARMS:
+        if c != cc: continue
+        q = next((o for o in out if o['k'] == 'g' and fold(o['n']).split()[:1] == fold(n).split()[:1] and dist(o['lat'], o['lon'], la, lo) < 60), None)
+        if q: q.update({a: b for a, b in (('ph', ph), ('em', em), ('w', w)) if b and not q.get(a)}); q['top'] = 1; lost['hunt: farm already on the map'] += 1; continue
+        if ap: k = nt[(la, lo)]; nt[(la, lo)] += 1; la, lo = round(la + .006 * math.sin(k * 2.1) * (k > 0), 5), round(lo + .006 * math.cos(k * 2.1) * (k > 0), 5)
+        pv = min((e for e in d['hunt'] + d['fish'] if e.get('pv')), key=lambda e: dist(e['lat'], e['lon'], la, lo), default={}).get('pv') if cc != 'za' or not ap else None
+        put({'k': 'g', 'n': n, 'lat': la, 'lon': lo, 'ty': 'Hunting farm or outfitter', 'near': nr, 'ph': ph, 'em': em, 'w': w, 'x': x, 'ap': ap, 'top': 2, 'sr': None if cc == 'za' else NT})
     if doc:
         G = collections.defaultdict(list)
         for f in doc['hunt']['features']:

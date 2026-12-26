@@ -3,22 +3,23 @@ const LL={},LS_={};let packs=0; // lists and line files already asked for
 const box=c=>L.latLngBounds([c.box[0],c.box[1]],[c.box[2],c.box[3]]),cbox=y=>y==='za'?L.latLngBounds([[-34.9,16.4],[-22.1,32.9]]):box(CN[y]);
 const wget=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()};
 async function worldStart(get){
- CI.push(...await get('data/index.json?v=4'));for(const c of CI)CN[c.cc]=c;
- const[t,p,...o]=await Promise.all([get('../trails.json'),get('../places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json?v=4`).catch(()=>null))]);
+ CI.push(...await get('data/index.json?v=5'));for(const c of CI)CN[c.cc]=c;
+ const[t,p,...o]=await Promise.all([get('../trails.json'),get('../places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json?v=5`).catch(()=>null))]);
  T=t;CI.filter(c=>c.cc!=='nz').forEach((c,i)=>{if(o[i]){LL[c.cc]=Promise.resolve();T=T.concat(o[i].t);pend.push(o[i])}});
  return[T,p.concat(...o.map(x=>x?.pl||[]))];
 }
 const pend=[];
-function take(d){for(const x of d.s||[]){x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,...(fg(x)?[x.ty,x.near,x.p,x.k==='f'?'fishing angling':'hunting',...(x.sp||[])]:[]),cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
+const CT={},CM={}; // who to phone: a list per country, and for the first version's South African places a map to it
+function take(d){const y=(d.t?.[0]||d.s?.[0])?.cc;if(d.ct&&y){CT[y]=d.ct;Object.assign(CM,d.cm||{})}for(const x of d.s||[]){x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,...(fg(x)?[x.ty,x.near,x.p,x.k==='f'?'fishing angling':'hunting',...(x.sp||[])]:[]),cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
 function lineIn(l){for(const x of l){const g=x.l.map(q=>[q[0],dec(q[1])]);g.k=(x.k||[]).map(q=>[q[0],dec(q[1])]);g.b=L.latLngBounds(g.flatMap(q=>q[1]));LN.set(x.id,g)}TH.clear()}
 function redraw(){labels();if(cur){detail();pick(cur,false)}else apply(1);lines()}
 /* the list of a country, once */
 function list(y){
  if(y==='za'||LL[y])return LL[y];
- return LL[y]=wget(`data/${y}.json?v=4`).then(d=>{T=T.concat(d.t.map(z)).sort((a,b)=>a.n.localeCompare(b.n));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
+ return LL[y]=wget(`data/${y}.json?v=5`).then(d=>{T=T.concat(d.t.map(z)).sort((a,b)=>a.n.localeCompare(b.n));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
 }
 /* the drawn lines of a country, when you zoom in or open one of its trails */
-function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json?v=4`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
+function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json?v=5`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
 function loadLine(id){const t=T.find(x=>x.id===id);if(t?.ln&&!LN.has(id))getLines(t.cc).then(()=>{if(cur?.id===id&&LN.has(id))pick(cur)})}
 function need(){if(!map||!CI.length)return;const b=map.getBounds(),q=map.getZoom();for(const c of CI){if(!b.intersects(box(c)))continue;if(q>=4.5)list(c.cc)?.catch?.(()=>{});if(q>=9.5)getLines(c.cc)}}
 async function worldReady(){
@@ -100,7 +101,7 @@ function worldSafety(){
 
 /* fishing and hunting */
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'],mlist=a=>{const n=a.map(m=>MN[m-1]);return n.length<3?n.join(' and '):n[0]+' to '+n.at(-1)};
-function rules(cc,k){const r=CN[cc]?.fh?.[k];if(!r)return'';return`<ul class="ru">${r[0].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${r[1].length?`Sources: ${r[1].map(x=>link(x[1],x[0])).join(', ')}. `:''}Checked 25 December 2026. Rules and prices change, so confirm before you go.</p>`}
+function rules(cc,k){const r=CN[cc]?.fh?.[k];if(!r)return'';return`<ul class="ru">${r[0].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mut">${r[1].length?`Sources: ${r[1].map(x=>link(x[1],x[0])).join(', ')}. `:''}Checked 25 December 2026. Rules and prices change, so confirm before you go.</p>${k==='g'&&CN[cc].more?`<p><b>More hunting farms</b><br>We do not have every farm yet. These lists have more: ${CN[cc].more.map(x=>link(x[1],x[0])).join(', ')}.</p>`:''}`}
 function shutNote(s,k){const m=new Date().getMonth()+1,own=s.shut,c=CN[s.cc||'za']?.fh?.[k+'s'],a=own?.includes(m)?own:c?.includes(m)?c:null;return a?note('warn','calendar-off','Closed season now',`<p>${k==='f'?'Fishing':'Trophy hunting'} ${own?'here':'in '+esc(cn(s))} is closed ${a.length>2?'from':'in'} ${mlist(a)}.</p>`):''}
 function placePage(s,k){
  show('det');if(!wide())setSnap('half');const cc=s.cc||'za',f=k==='f',doc=s.s==='DOC',km2=s.ha?s.ha/100:0,q=encodeURIComponent(s.n+' '+s.lat+','+s.lon);
@@ -112,16 +113,25 @@ function placePage(s,k){
  <ul class="fc">${facts.map(x=>`<li>${ic(x[0])}<span>${x[1]}<small>${esc(x[2])}</small></span></li>`).join('')}</ul>
  ${s.ex?.length?`<h3>${doc?'Conditions':'Good to know'}</h3><ul class="ru">${s.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  ${doc&&!f?note('no','info-circle','Check the official page first',`<p>${s.ty.startsWith('Open')?'You need the free open permit.':'You need a permit for this block, and it may be booked or drawn by ballot.'} Dates and limits change.${s.yr?` The department last updated this entry in ${esc(s.yr)}.`:''}</p>`):!s.top?note('no','info-circle','Not confirmed',`<p>${f?'Someone marked this place on the public map. We have not checked that anyone may fish here. Ask the owner first.':'This comes from the public map. We have not checked that it is open, or registered. Ask for the permit papers before you pay.'}</p>`):''}
- <div class="act">${s.ph?`<a class="b" href="tel:${esc(s.ph.split(/[;,]/)[0].replace(/[^+\d]/g,''))}">${ic('phone')}Call</a>`:''}${/^https?:/.test(s.w||'')?`<a class="b" href="${esc(s.w)}" target="_blank" rel="noopener">${ic('world')}${doc?'Official page':'Website'}</a>`:''}<a class="b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${ic('star')}Reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${s.lat.toFixed(3)},${s.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>
- ${s.wt?'<p class="mut">The pin marks the water, not a gate. Drive there searches for it by name.</p>':!f&&s.ha>200?`<p class="mut">The pin is in the middle of the area, not at the entrance.${doc?'':' Drive there searches for it by name.'}</p>`:''}
+ <div class="act">${/^https?:/.test(s.w||'')?`<a class="b" href="${esc(s.w)}" target="_blank" rel="noopener">${ic('world')}${doc?'Official page':'Website'}</a>`:''}<a class="b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${ic('star')}Reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${s.lat.toFixed(3)},${s.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>
+ ${s.ap?`<p class="mut">The pin is a rough position near ${esc(s.near)}. Get directions from the farm.</p>`:s.wt?'<p class="mut">The pin marks the water, not a gate. Drive there searches for it by name.</p>':!f&&s.ha>200?`<p class="mut">The pin is in the middle of the area, not at the entrance.${doc?'':' Drive there searches for it by name.'}</p>`:''}${contact(s)}
  <h3>${f?'Licence and seasons':'Permits and seasons'}, ${esc(cn(s))}</h3>${rules(cc,k)}
  ${li('Camping nearby',nb.filter(x=>x[1].k==='c'))}${li(f?'More fishing nearby':'More hunting nearby',nb.filter(x=>x[1].k===s.k))}
- <p class="mut" style="margin-top:20px">Position: ${doc?'Department of Conservation Te Papa Atawhai, CC BY':'OpenStreetMap'}.</p></div>`;
+ <p class="mut" style="margin-top:20px">${s.top===2?`Details: the farm’s own page${s.sr?' or the official list above':''}, December 2026. We have not checked its permits.`:`Position: ${doc?'Department of Conservation Te Papa Atawhai, CC BY':'OpenStreetMap'}.`}</p></div>`;
  $('bk').onclick=back;for(const b of $('det').querySelectorAll('[data-sp]'))b.onclick=()=>goSpot(SP[+b.dataset.sp]);
- bar({...s,near:s.p||s.near},!(s.wt||s.ha>200&&!doc));fitTo(L.latLng(s.lat,s.lon).toBounds(Math.max(5000,Math.min(60000,Math.sqrt(s.ha||0)*160))));spots();top_();
+ bar({...s,near:s.p||s.near},!(s.wt||s.ap||s.ha>200&&!doc));fitTo(L.latLng(s.lat,s.lon).toBounds(Math.max(5000,Math.min(60000,Math.sqrt(s.ha||0)*160))));spots();top_();
 }
 /* on a trail page: fishing close by, and hunting land the trail may touch */
 function outdoors(t,k){
  if(k==='r'||t.pos!=='map')return'';const N=(q,r)=>SP.filter(s=>s.k===q&&Math.abs(s.lat-t.lat)<.6&&Math.abs(s.lon-t.lon)<.8).map(s=>[dist(t.lat,t.lon,s.lat,s.lon),s]).filter(([d,s])=>d<r(s)).sort((a,b)=>a[0]-b[0]),f=N('f',()=>12).slice(0,3),g=N('g',s=>/association/.test(s.ty)?0:2+Math.sqrt((s.ha||0)/314)).slice(0,2);
  return(g.length&&k!=='o'?note('no','deer','Hunting land close by',`<p>${g.map(x=>esc(x[1].n)).join(' and ')}. Ask whether hunters are out, stay on the trail and wear bright clothes.</p>`):'')+(f.length?`<h3>Fishing nearby</h3>${f.map(([d,s])=>`<button class="near" data-sp="${SP.indexOf(s)}"><b>${esc(s.n)}</b><span>${d<1?'Under 1':Math.round(d)} km</span><small>${esc(s.sp?.join(', ')||s.ty)}</small></button>`).join('')}`:'')
+}
+
+/* who to phone or email before you go */
+const CKIND={o:'',r:'Runs the area',b:'Office in charge',i:'Closest tourist office',w:''};
+function contact(x){
+ const y=x.cc||'za',a=(x.ci||CM[x.r?'t'+x.id:`s${x.lat.toFixed(5)},${x.lon.toFixed(5)}${x.k}`]||[]).map(i=>CT[y]?.[i]).filter(Boolean),nm=x.n||'Picnic spot',ph=a.some(c=>c[2]||c[3]),
+ msg=encodeURIComponent(`Voetpad, contact details for ${nm}${x.near||x.pl?', '+(x.near||x.pl):''} (${cn(x)})\nPhone: \nEmail: `),
+ bt=c=>(c[2]?`<a class="b" href="tel:${esc(c[2].replace(/[^+\d]/g,''))}">${ic('phone')}Call</a>`:'')+(c[3]?`<a class="b" href="mailto:${esc(c[3])}?subject=${encodeURIComponent('Question about '+nm)}">${ic('mail')}Email</a>`:'')+(/^https?:/.test(c[4]||'')&&c[4]!==x.w?`<a class="b" href="${esc(c[4])}" target="_blank" rel="noopener">${ic('world')}Website</a>`:'');
+ return`<h3>Contact</h3>${a.map(c=>`<div class="cx"><b>${esc(c[1])}</b>${CKIND[c[0]]?`<small>${CKIND[c[0]]}</small>`:''}${c[2]||c[3]?`<p>${[c[2],c[3]].filter(Boolean).map(esc).join('<br>')}</p>`:''}<div class="act">${bt(c)}</div></div>`).join('')}${ph?'':`<p>We have no phone number or email for this place yet.</p><div class="act"><a class="b" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent([nm,x.near||x.pl,cn(x),'contact number'].filter(Boolean).join(' '))}">${ic('search')}Search Google for it</a>${x.r&&x.u&&!/openstreetmap/.test(x.u)?`<a class="b" target="_blank" rel="noopener" href="${esc(x.u)}">${ic('world')}Trail page</a>`:''}</div>`}<p class="mut">${ph?'Numbers were collected in December 2026 and can change. ':''}<a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">${ph?'Wrong number? Tell us on WhatsApp':'Know the number? Tell us on WhatsApp'}</a>.</p>`;
 }

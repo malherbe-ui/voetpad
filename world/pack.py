@@ -4,6 +4,8 @@ import json, re, math, collections, os, sys
 from notes import FIX, ADD, WALK, BIG, INFO
 from fhpack import fishhunt
 from fhnotes import RULES
+from farms import MORE
+from contactnotes import contacts, skey
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw'); O = R.replace('raw', 'out'); os.makedirs(O, exist_ok=True)
 C = [('za','south-africa','South Africa'),('na','namibia','Namibia'),('bw','botswana','Botswana'),('ls','lesotho','Lesotho'),('sz','swaziland','Eswatini'),('mz','mozambique','Mozambique'),('zw','zimbabwe','Zimbabwe'),('nz','new-zealand','New Zealand')]
 BIGR = re.compile(BIG, re.I)
@@ -207,8 +209,13 @@ for cc, src, name in C:
     L = sorted(T.values(), key=lambda o: o['n']); M = [o for o in L if cc != 'nz' or o['lon'] > 160 and -47.5 < o['lat'] < -34]; box = [min(o['lat'] for o in M), min(o['lon'] for o in M), max(o['lat'] for o in M), max(o['lon'] for o in M)]  # New Zealand: main islands only, the rest lies across the date line
     near = {o['near'] for o in L}; PL = [[t[0], t[1], t[2]] for t in d['towns'] if t[3] in ('city', 'town') or t[0] in near] if cc != 'za' else []
     see = [[s[0], s[2], s[3], int(float(re.sub(r'[^\d.].*', '', str(s[4])) or 0))] for s in d.get('sights', []) if s[1] == 'peak' and re.match(r'\d', str(s[4]))] if cc != 'za' else []
-    json.dump({'t': L, 's': S, 'pl': PL, 'pk': see}, open(f'{O}/{cc}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    ct, _, cn_ = contacts(cc, src, R, L, S, True); cm = {}
+    if cc == 'za':                                          # the South African trails and campsites live in the first version's files
+        V = R.replace('world/raw', 'voetpad'); T0 = json.load(open(f'{V}/trails.json')); S0 = json.load(open(f'{V}/spots.json')); _, cm, n2 = contacts(cc, src, R, T0, S0, False, ct); cn_ = {k: cn_[k] + n2[k] for k in cn_}
+    print('   contacts', cc, cn_, len(ct), 'different ones')
+    for s in S: s.pop('ph', None); s.pop('em', None)
+    json.dump({'t': L, 's': S, 'pl': PL, 'pk': see, 'ct': ct, **({'cm': cm} if cm else {})}, open(f'{O}/{cc}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     json.dump([{'id': i, **l} for i, l in LN.items() if i in T and l.get('l')], open(f'{O}/{cc}.lines.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    k = collections.Counter(o['k'] for o in L); idx.append({'cc': cc, 'n': name, 'box': box, 'built': d['built'], 'k': dict(k), 'camps': sum(s['k'] == 'c' for s in S), 'picnic': sum(s['k'] == 'p' for s in S), 'fish': sum(s['k'] == 'f' for s in S), 'hunt': sum(s['k'] == 'g' for s in S), 'fh': RULES[cc], **INFO[cc]})
+    k = collections.Counter(o['k'] for o in L); idx.append({'cc': cc, 'n': name, 'box': box, 'built': d['built'], 'k': dict(k), 'camps': sum(s['k'] == 'c' for s in S), 'picnic': sum(s['k'] == 'p' for s in S), 'fish': sum(s['k'] == 'f' for s in S), 'hunt': sum(s['k'] == 'g' for s in S), 'fh': RULES[cc], 'more': MORE.get(cc), **INFO[cc]})
     rep[cc] = names; print(cc, dict(k), 'camps', idx[-1]['camps'], 'picnic', idx[-1]['picnic'], 'fishing', idx[-1]['fish'], 'hunting', idx[-1]['hunt'], dict(lost), 'NOT FOUND' if miss else '', miss, os.path.getsize(f'{O}/{cc}.json') // 1000, 'kB', os.path.getsize(f'{O}/{cc}.lines.json') // 1000, 'kB')
 json.dump(idx, open(f'{O}/index.json', 'w'), ensure_ascii=False, separators=(',', ':')); json.dump(rep, open(f'{O}/../dropped.json', 'w'), ensure_ascii=False, indent=0)
