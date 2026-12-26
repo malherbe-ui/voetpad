@@ -1,13 +1,13 @@
 {
  "code": "new-zealand",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 3756,
- "routes": 1556,
- "named": 1402,
+ "routes": 1557,
+ "named": 1401,
  "areas": 798,
  "kinds": {
-  "h": 2923,
-  "c": 728,
+  "h": 2922,
+  "c": 729,
   "m": 104,
   "r": 1,
   "o": 59
@@ -48,11 +48,11 @@
   "Manawatū-Whanganui",
   "Taranaki"
  ],
- "seconds": 267,
+ "seconds": 336,
  "notes": {
-  "whole": 3195,
-  "joined": 182,
-  "broken": 619,
+  "whole": 3196,
+  "joined": 181,
+  "broken": 618,
   "too short": 54,
   "not in use": 16,
   "route without a name": 39,

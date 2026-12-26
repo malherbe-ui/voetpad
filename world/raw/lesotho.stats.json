@@ -1,6 +1,6 @@
 {
  "code": "lesotho",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 11,
  "routes": 0,
  "named": 5,
@@ -23,7 +23,7 @@
  "whole, trails only": 5,
  "broken, trails only": 0,
  "provinces": [],
- "seconds": 67,
+ "seconds": 84,
  "notes": {
   "whole": 11,
   "farm track or 4x4 route": 1,

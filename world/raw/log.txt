@@ -1,5 +1,5 @@
 walks 1349 ['OBJECTID', 'name', 'introduction', 'difficulty', 'completionTime', 'hasAlerts', 'introductionThumbnail', 'walkingAndTrampingWebPage', 'dateLoadedToGIS']
-walk_lines 1341 ['OBJECTID', 'DIFFICULTY', 'EPISERVERGUID', 'Shape__Length']
+walk_lines 1462 ['OBJECTID', 'DIFFICULTY', 'EPISERVERGUID', 'Shape__Length']
 bike 198 ['OBJECTID', 'name', 'introduction', 'difficulty', 'bikingTime', 'hasAlerts', 'introductionThumbnail', 'mountainBikingTrackWebPage', 'dateLoadedToGIS']
 bike_lines 205 ['OBJECTID', 'DIFFICULTY', 'EPISERVERGUID', 'Shape__Length']
 camps 312 ['OBJECTID', 'name', 'place', 'region', 'introduction', 'campsiteCategory', 'numberOfPoweredSites', 'numberOfUnpoweredSites', 'bookable', 'free', 'facilities', 'activities', 'dogsAllowed', 'landscape', 'access', 'hasAlerts', 'introductionThumbnail', 'staticLink', 'locationString', 'x', 'y', 'assetId', 'dateLoadedToGIS', 'GlobalID']
@@ -8,16 +8,16 @@ hunt 1378 ['OBJECTID', 'CreatedDate', 'ModifiedDate', 'Conservancy', 'PermitArea
 taupo 9 ['OBJECTID', 'INITIATIVE', 'NAME', 'EPISERVERGUID', 'SYMBOLOGYCODE']
 swaziland 30 MB
      0s routes 1 ways needed 20
-    19s 4x4 ways 2 venues 0 provinces 4 roads 38106
-    19s ways 17190 route ways 20 areas 34 spots 20 towns 89
-    19s routes kept 1 {'whole': 1}
-    19s with named trails 7
-    19s with reserve and park walks 16
-    19s 4x4 0 venues 0
-    19s border check polygon (16, 20) -> (16, 20)
+    24s 4x4 ways 2 venues 0 provinces 4 roads 38106
+    24s ways 17190 route ways 20 areas 34 spots 20 towns 89
+    24s routes kept 1 {'whole': 1}
+    24s with named trails 7
+    24s with reserve and park walks 16
+    24s 4x4 0 venues 0
+    24s border check polygon (16, 20) -> (16, 20)
 {
  "code": "swaziland",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 16,
  "routes": 1,
  "named": 6,
@@ -38,7 +38,7 @@ swaziland 30 MB
   "Lubombo",
   "Hhohho Region"
  ],
- "seconds": 19,
+ "seconds": 24,
  "notes": {
   "whole": 10,
   "joined": 1,
@@ -46,19 +46,20 @@ swaziland 30 MB
   "wildlife area, marked": 3
  }
 }
-swaziland fishing 0 hunting 1 waters 17 of 9 3s
+swaziland fishing 0 hunting 1 waters 17 of 9 4s
+/home/runner/work/voetpad/voetpad/world/pts/swaziland.json points 38 own contact 2 own website only 0 in a reserve 20 reserve with contact 0 info offices 0 2s
 lesotho 128 MB
      1s routes 2 ways needed 50
-    66s 4x4 ways 7 venues 0 provinces 0 roads 42898
-    66s ways 94292 route ways 28 areas 61 spots 29 towns 2940
-    66s routes kept 2 {'whole': 2}
-    66s with named trails 8
-    67s with reserve and park walks 14
-    67s 4x4 3 venues 0
-    67s border check polygon (17, 29) -> (13, 27)
+    83s 4x4 ways 7 venues 0 provinces 0 roads 42886
+    83s ways 94336 route ways 28 areas 61 spots 29 towns 2944
+    83s routes kept 2 {'whole': 2}
+    84s with named trails 8
+    84s with reserve and park walks 14
+    84s 4x4 3 venues 0
+    84s border check polygon (17, 29) -> (13, 27)
 {
  "code": "lesotho",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 11,
  "routes": 0,
  "named": 5,
@@ -81,7 +82,7 @@ lesotho 128 MB
  "whole, trails only": 5,
  "broken, trails only": 0,
  "provinces": [],
- "seconds": 67,
+ "seconds": 84,
  "notes": {
   "whole": 11,
   "farm track or 4x4 route": 1,
@@ -89,19 +90,20 @@ lesotho 128 MB
   "wildlife area, marked": 1
  }
 }
-lesotho fishing 2 hunting 2 waters 86 of 9 25s
+lesotho fishing 2 hunting 2 waters 86 of 9 37s
+/home/runner/work/voetpad/voetpad/world/pts/lesotho.json points 47 own contact 4 own website only 3 in a reserve 7 reserve with contact 1 info offices 0 8s
 botswana 88 MB
      0s routes 2 ways needed 14
-    52s 4x4 ways 321 venues 0 provinces 16 roads 125053
-    52s ways 83691 route ways 14 areas 147 spots 520 towns 544
-    53s routes kept 2 {'whole': 2}
-    53s with named trails 21
-    55s with reserve and park walks 82
-    55s 4x4 63 venues 0
-    55s border check polygon (145, 520) -> (137, 516)
+    68s 4x4 ways 321 venues 0 provinces 16 roads 125053
+    68s ways 83692 route ways 14 areas 147 spots 520 towns 544
+    69s routes kept 2 {'whole': 2}
+    69s with named trails 21
+    71s with reserve and park walks 82
+    71s 4x4 63 venues 0
+    71s border check polygon (145, 520) -> (137, 516)
 {
  "code": "botswana",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 78,
  "routes": 2,
  "named": 19,
@@ -145,7 +147,7 @@ botswana 88 MB
   "Ghanzi District",
   "North-West District"
  ],
- "seconds": 55,
+ "seconds": 72,
  "notes": {
   "whole": 80,
   "joined": 8,
@@ -155,19 +157,20 @@ botswana 88 MB
   "very large network, lines left out": 5
  }
 }
-botswana fishing 2 hunting 21 waters 56 of 10 8s
+botswana fishing 2 hunting 21 waters 56 of 10 11s
+/home/runner/work/voetpad/voetpad/world/pts/botswana.json points 590 own contact 58 own website only 13 in a reserve 391 reserve with contact 0 info offices 2 5s
 namibia 55 MB
      0s routes 39 ways needed 239
-    27s 4x4 ways 233 venues 0 provinces 14 roads 38931
-    27s ways 52967 route ways 239 areas 202 spots 800 towns 418
-    28s routes kept 39 {'joined': 1, 'broken': 1, 'whole': 38}
-    28s with named trails 103
-    29s with reserve and park walks 174
-    29s 4x4 55 venues 0
-    29s border check polygon (229, 800) -> (221, 768)
+    35s 4x4 ways 233 venues 0 provinces 14 roads 38936
+    35s ways 52985 route ways 239 areas 202 spots 804 towns 418
+    36s routes kept 39 {'joined': 1, 'broken': 1, 'whole': 38}
+    36s with named trails 103
+    37s with reserve and park walks 174
+    37s 4x4 55 venues 0
+    38s border check polygon (229, 804) -> (221, 772)
 {
  "code": "namibia",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 171,
  "routes": 39,
  "named": 63,
@@ -189,7 +192,7 @@ namibia 55 MB
   "2": 22,
   "null": 2
  },
- "camps": 666,
+ "camps": 670,
  "picnic": 102,
  "whole, trails only": 100,
  "broken, trails only": 2,
@@ -209,7 +212,7 @@ namibia 55 MB
   "Karas",
   "Kavango East"
  ],
- "seconds": 29,
+ "seconds": 38,
  "notes": {
   "joined": 13,
   "broken": 84,
@@ -219,19 +222,20 @@ namibia 55 MB
   "very large network, lines left out": 1
  }
 }
-namibia fishing 61 hunting 32 waters 53 of 17 8s
+namibia fishing 61 hunting 32 waters 53 of 17 11s
+/home/runner/work/voetpad/voetpad/world/pts/namibia.json points 974 own contact 137 own website only 84 in a reserve 482 reserve with contact 19 info offices 6 3s
 zimbabwe 182 MB
      1s routes 10 ways needed 34
-   116s 4x4 ways 62 venues 1 provinces 10 roads 100785
-   116s ways 121243 route ways 34 areas 142 spots 357 towns 631
-   117s routes kept 0 {'route without a name': 10}
-   117s with named trails 60
-   118s with reserve and park walks 106
-   118s 4x4 16 venues 1
-   118s border check polygon (122, 357) -> (118, 341)
+   147s 4x4 ways 62 venues 1 provinces 10 roads 100864
+   147s ways 121292 route ways 34 areas 142 spots 357 towns 631
+   149s routes kept 0 {'route without a name': 10}
+   149s with named trails 60
+   150s with reserve and park walks 106
+   150s 4x4 16 venues 1
+   150s border check polygon (122, 357) -> (118, 341)
 {
  "code": "zimbabwe",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 104,
  "routes": 0,
  "named": 60,
@@ -270,7 +274,7 @@ zimbabwe 182 MB
   "Masvingo Province",
   "Matabeleland South Province"
  ],
- "seconds": 118,
+ "seconds": 150,
  "notes": {
   "route without a name": 10,
   "whole": 82,
@@ -280,19 +284,20 @@ zimbabwe 182 MB
   "very large network, lines left out": 2
  }
 }
-zimbabwe fishing 18 hunting 48 waters 57 of 15 14s
+zimbabwe fishing 18 hunting 48 waters 57 of 15 20s
+/home/runner/work/voetpad/voetpad/world/pts/zimbabwe.json points 398 own contact 18 own website only 5 in a reserve 217 reserve with contact 0 info offices 4 12s
 mozambique 257 MB
      1s routes 0 ways needed 0
-   164s 4x4 ways 29 venues 0 provinces 12 roads 315127
-   164s ways 283119 route ways 0 areas 165 spots 104 towns 1629
-   167s routes kept 0 {}
-   167s with named trails 3
-   168s with reserve and park walks 21
-   168s 4x4 8 venues 0
-   168s border check polygon (29, 104) -> (23, 95)
+   212s 4x4 ways 29 venues 0 provinces 12 roads 315127
+   212s ways 283128 route ways 0 areas 165 spots 104 towns 1629
+   216s routes kept 0 {}
+   216s with named trails 3
+   217s with reserve and park walks 21
+   217s 4x4 8 venues 0
+   217s border check polygon (29, 104) -> (23, 95)
 {
  "code": "mozambique",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 18,
  "routes": 0,
  "named": 2,
@@ -328,7 +333,7 @@ mozambique 257 MB
   "Manica Province",
   "Gaza Province"
  ],
- "seconds": 168,
+ "seconds": 217,
  "notes": {
   "whole": 11,
   "farm track or 4x4 route": 1,
@@ -337,26 +342,27 @@ mozambique 257 MB
   "very large network, lines left out": 1
  }
 }
-mozambique fishing 8 hunting 14 waters 28 of 14 22s
+mozambique fishing 8 hunting 14 waters 28 of 14 30s
+/home/runner/work/voetpad/voetpad/world/pts/mozambique.json points 114 own contact 11 own website only 1 in a reserve 30 reserve with contact 0 info offices 3 15s
 new-zealand 408 MB
-     2s routes 1665 ways needed 43984
-   176s 4x4 ways 301 venues 1 provinces 17 roads 357069
-   176s ways 199659 route ways 43984 areas 10458 spots 2252 towns 1313
-   246s routes kept 1556 {'whole': 1425, 'joined': 110, 'broken': 131, 'too short': 54, 'not in use': 16, 'route without a name': 39}
-   254s with named trails 2958
-   261s with reserve and park walks 3756
-   262s 4x4 59 venues 1
-   262s border check polygon (3815, 2252) -> (3815, 2252)
+     2s routes 1666 ways needed 43972
+   228s 4x4 ways 301 venues 1 provinces 17 roads 357084
+   228s ways 199655 route ways 43972 areas 10458 spots 2252 towns 1313
+   309s routes kept 1557 {'whole': 1426, 'joined': 109, 'broken': 131, 'too short': 54, 'not in use': 16, 'route without a name': 39}
+   319s with named trails 2958
+   328s with reserve and park walks 3756
+   330s 4x4 59 venues 1
+   330s border check polygon (3815, 2252) -> (3815, 2252)
 {
  "code": "new-zealand",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 3756,
- "routes": 1556,
- "named": 1402,
+ "routes": 1557,
+ "named": 1401,
  "areas": 798,
  "kinds": {
-  "h": 2923,
-  "c": 728,
+  "h": 2922,
+  "c": 729,
   "m": 104,
   "r": 1,
   "o": 59
@@ -397,11 +403,11 @@ new-zealand 408 MB
   "Manawatū-Whanganui",
   "Taranaki"
  ],
- "seconds": 267,
+ "seconds": 336,
  "notes": {
-  "whole": 3195,
-  "joined": 182,
-  "broken": 619,
+  "whole": 3196,
+  "joined": 181,
+  "broken": 618,
   "too short": 54,
   "not in use": 16,
   "route without a name": 39,
@@ -410,19 +416,20 @@ new-zealand 408 MB
   "very large network, lines left out": 19
  }
 }
-new-zealand fishing 183 hunting 180 waters 0 of 0 79s
+new-zealand fishing 183 hunting 180 waters 0 of 0 118s
+/home/runner/work/voetpad/voetpad/world/pts/new-zealand.json points 8589 own contact 310 own website only 826 in a reserve 4614 reserve with contact 758 info offices 55 32s
 south-africa 426 MB
      2s routes 261 ways needed 2279
-   266s 4x4 ways 527 venues 16 provinces 9 roads 1451833
-   266s ways 432778 route ways 2279 areas 3719 spots 1759 towns 6685
-   279s routes kept 237 {'whole': 221, 'broken': 16, 'joined': 27, 'farm track or 4x4 route': 3, 'route without a name': 10, 'route outside this file': 3, 'too short': 8}
-   282s with named trails 603
-   289s with reserve and park walks 963
-   290s 4x4 144 venues 15
-   290s border check polygon (1107, 1759) -> (1100, 1748)
+   341s 4x4 ways 527 venues 16 provinces 9 roads 1451853
+   341s ways 432783 route ways 2279 areas 3719 spots 1759 towns 6685
+   356s routes kept 237 {'whole': 221, 'broken': 16, 'joined': 27, 'farm track or 4x4 route': 3, 'route without a name': 10, 'route outside this file': 3, 'too short': 8}
+   360s with named trails 603
+   369s with reserve and park walks 963
+   371s 4x4 144 venues 15
+   371s border check polygon (1107, 1759) -> (1100, 1748)
 {
  "code": "south-africa",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 959,
  "routes": 237,
  "named": 365,
@@ -463,7 +470,7 @@ south-africa 426 MB
   "North West",
   "Limpopo"
  ],
- "seconds": 291,
+ "seconds": 372,
  "notes": {
   "whole": 783,
   "broken": 309,
@@ -476,4 +483,5 @@ south-africa 426 MB
   "very large network, lines left out": 17
  }
 }
-south-africa fishing 326 hunting 112 waters 104 of 30 85s
+south-africa fishing 326 hunting 112 waters 104 of 30 126s
+/home/runner/work/voetpad/voetpad/world/pts/south-africa.json points 3129 own contact 231 own website only 91 in a reserve 1724 reserve with contact 75 info offices 27 32s

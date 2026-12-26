@@ -1,6 +1,6 @@
 {
  "code": "zimbabwe",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 104,
  "routes": 0,
  "named": 60,
@@ -39,7 +39,7 @@
   "Masvingo Province",
   "Matabeleland South Province"
  ],
- "seconds": 118,
+ "seconds": 150,
  "notes": {
   "route without a name": 10,
   "whole": 82,

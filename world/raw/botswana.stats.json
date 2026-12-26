@@ -1,6 +1,6 @@
 {
  "code": "botswana",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 78,
  "routes": 2,
  "named": 19,
@@ -44,7 +44,7 @@
   "Ghanzi District",
   "North-West District"
  ],
- "seconds": 55,
+ "seconds": 72,
  "notes": {
   "whole": 80,
   "joined": 8,

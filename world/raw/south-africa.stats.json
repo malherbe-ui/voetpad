@@ -1,6 +1,6 @@
 {
  "code": "south-africa",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 959,
  "routes": 237,
  "named": 365,
@@ -41,7 +41,7 @@
   "North West",
   "Limpopo"
  ],
- "seconds": 291,
+ "seconds": 372,
  "notes": {
   "whole": 783,
   "broken": 309,

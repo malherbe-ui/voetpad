@@ -1,6 +1,6 @@
 {
  "code": "namibia",
- "built": "2026-12-25",
+ "built": "2026-12-26",
  "trails": 171,
  "routes": 39,
  "named": 63,
@@ -22,7 +22,7 @@
   "2": 22,
   "null": 2
  },
- "camps": 666,
+ "camps": 670,
  "picnic": 102,
  "whole, trails only": 100,
  "broken, trails only": 2,
@@ -42,7 +42,7 @@
   "Karas",
   "Kavango East"
  ],
- "seconds": 29,
+ "seconds": 38,
  "notes": {
   "joined": 13,
   "broken": 84,
