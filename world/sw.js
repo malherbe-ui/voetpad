@@ -1,9 +1,3 @@
-// World test version. Keeps its own copy, apart from the South African app.
-const V='voetpad-world-5',U='../',CORE=['./','index.html','manifest.webmanifest','data/index.json',...['za','na','bw','ls','sz','mz','zw'].flatMap(c=>[`data/${c}.json`,`data/${c}.lines.json`]),'gl/maplibre-gl.js','gl/maplibre-gl.css','gl/leaflet-maplibre-gl.js','gl/contour.js',...['leaflet.js','leaflet.css','fonts.css','trails.json','lines.json','places.json','spots.json','peaks.json','shade.jpg','m/o.json','icon-192.png','barlow-latin-400-normal.woff2','barlow-latin-500-normal.woff2','barlow-latin-600-normal.woff2','barlow-condensed-latin-600-normal.woff2','barlow-condensed-latin-700-normal.woff2'].map(f=>U+f)];
-addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('voetpad-world-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-const keep=(req,name,max)=>caches.open(name).then(async c=>{const m=await c.match(req);if(m)return m;const r=await fetch(req);if(r.ok){c.put(req,r.clone());c.keys().then(k=>{if(k.length>max)k.slice(0,300).forEach(x=>c.delete(x))})}return r});
-addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
- if(u.hostname==='tiles.openfreemap.org'&&/\.pbf$/.test(u.pathname)||/elevation-tiles-prod/.test(u.pathname))return e.respondWith(keep(e.request,'voetpad-tiles-w',4000));
- if(/tile\.opentopomap\.org$/.test(u.hostname))return e.respondWith(keep(e.request,'tiles',3000));
- if(u.origin===location.origin||u.hostname==='tiles.openfreemap.org')e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(V).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(m=>m||(e.request.mode==='navigate'?caches.match('index.html'):Response.error()))))});
+// The test version moved to the main address. This worker removes itself.
+addEventListener('install',()=>skipWaiting());
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('voetpad-world-')).map(x=>caches.delete(x)))).then(()=>registration.unregister())));
