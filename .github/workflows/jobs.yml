@@ -1,0 +1,20 @@
+name: Check links and official websites
+on:
+  push:
+    branches: [world]
+    paths: ['world/jobs/**']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: world}
+      - run: pip install requests
+      - run: python3 world/jobs/wikidata.py 2>&1 | tee world/raw/jobs.txt
+      - run: python3 world/jobs/links.py 2>&1 | tee -a world/raw/jobs.txt
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add world/raw; git commit -m "Update link check"; for i in 1 2 3; do git pull --rebase origin world && git push && break; sleep 5; done
