@@ -1,11 +1,13 @@
 /* hosted phone version only */
 const localDB=APP&&(()=>{const D=ls.g('db')||{},S=[],snap=p=>({id:p.split('/').pop(),exists:!!D[p],data:()=>D[p],metadata:{fromCache:false}}),mrg=(a,b)=>{for(const k in b)a[k]&&typeof a[k]=='object'&&!Array.isArray(a[k])&&typeof b[k]=='object'&&!Array.isArray(b[k])?mrg(a[k],b[k]):a[k]=b[k];return a},fire=()=>{ls.s('db',D);S.forEach(f=>f({docs:Object.keys(D).filter(k=>k.startsWith('reviews/')).map(snap)}))};
  return{doc:p=>({get:async()=>snap(p),set:async d=>{D[p]=structuredClone(d);fire()},update:async d=>{D[p]=mrg(structuredClone(D[p]),d);fire()}}),collection:()=>({onSnapshot:f=>{S.push(f);setTimeout(fire,0)}})}})();
-const photoDB=APP&&(()=>{const o=()=>new Promise((y,n)=>{const r=indexedDB.open(WORLD?'voetpad-w':'voetpad',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}),tx=async(m,f)=>{const d=await o();return new Promise((y,n)=>{const t=d.transaction('ph',m),r=f(t.objectStore('ph'));t.oncomplete=()=>y(r.result);t.onerror=()=>n(t.error)})};
- return{get:i=>tx('readonly',s=>s.get(i)),upload:async b=>{const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx('readwrite',s=>s.put(b,id));return{id}}}})();
+const photoDB=APP&&(()=>{const o=()=>new Promise((y,n)=>{const r=indexedDB.open('voetpad',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}),tx=async(m,f)=>{const d=await o();return new Promise((y,n)=>{const t=d.transaction('ph',m),r=f(t.objectStore('ph'));t.oncomplete=()=>y(r.result);t.onerror=()=>n(t.error)})};
+ return{get:i=>tx('readonly',s=>s.get(i)),upload:async b=>{const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx('readwrite',s=>s.put(b,id));return{id}},put:(b,id)=>tx('readwrite',s=>s.put(b,id))}})();
+/* once: photos saved in the separate test version */
+if(APP&&WORLD&&!ls.g('movedph')&&indexedDB.databases)indexedDB.databases().then(a=>{if(!a.some(d=>d.name==='voetpad-w'))return ls.s('movedph',1);const r=indexedDB.open('voetpad-w');r.onsuccess=()=>{const d=r.result;if(!d.objectStoreNames.contains('ph'))return;const c=d.transaction('ph').objectStore('ph').openCursor(),L=[];c.onsuccess=()=>{const q=c.result;if(q){L.push([q.value,q.key]);q.continue()}else Promise.all(L.map(x=>photoDB.put(...x))).then(()=>ls.s('movedph',1)).catch(()=>{})}}}).catch(()=>{});
 function tiles(){
  ly.tile=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,maxNativeZoom:17,pane:'tiles',crossOrigin:true,attribution:'Map: © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
- let bad=0;ly.tile.on('tileload',()=>{if(!ly.live){ly.live=1;fade();labels()}bad=0}).on('tileerror',()=>{if(++bad===8){if(ly.live){ly.live=0;fade();labels()}say(navigator.onLine?'The detailed map is slow. Showing the overview map.':'Offline: showing the overview and any map parts you opened before')}});
+ let bad=0;ly.tile.on('tileload',()=>{if(!ly.live){ly.live=1;ly.sync?.();labels()}bad=0}).on('tileerror',()=>{if(++bad===8){if(ly.live){ly.live=0;ly.sync?.();labels()}say(navigator.onLine?'The detailed map is slow. Showing the overview map.':'Offline: showing the overview and any map parts you opened before')}});
 }
 function appStart(){
  $('tl').onclick=()=>{const on=map.hasLayer(ly.tile);on?map.removeLayer(ly.tile):map.addLayer(ly.tile);$('tl').ariaPressed=!on;fade();labels();say(on?'Light map, works offline':'OpenTopoMap with contour lines, needs signal')};
@@ -30,6 +32,7 @@ function appStart(){
  map.on('dragstart',()=>{if(close){close=false;press(false)}});
  addEventListener('hashchange',()=>setTimeout(away,60));
  navigator.permissions?.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&!location.hash)start(true)}).catch(()=>{});
+ addEventListener('offline',()=>say('No signal. The map and trails you opened still work.'));addEventListener('online',()=>say('Back online'));
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 async function extras(t){

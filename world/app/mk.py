@@ -10,7 +10,7 @@ for n in names:
 print(len(have),have)
 META='A topographic map of hiking, running and cycling trails across South Africa, with campsites and picnic areas on switchable layers. People open a trail to see its routes, height profile, safety notes, facilities, entry fee and nearby camping, start driving directions, and post reports with photos. Bottle-green and yellow over a light grey topographic map. Similar to AllTrails or Komoot.'
 def page(app):
-    W=app==2;up='../' if W else ''
+    W=app==2;up=''
     extra=s('extra.js')
     j=js.replace('/*BASEMAP*/',s('base.js')).replace('/*APPCODE*/',extra if app else 'const localDB=null,photoDB=null,tiles=()=>{},appStart=()=>{},extras=()=>{};')
     j=j.replace('/*WORLDCODE*/',s('world.js') if W else '')
@@ -23,7 +23,7 @@ def page(app):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{'Voetpad World (test)' if W else 'Voetpad: South African trails'}</title>
+<title>{'Voetpad: hiking, cycling and 4x4 trails' if W else 'Voetpad: South African trails'}</title>
 <meta name="{'description' if app else 'claude:search'}" content="{META}">
 <link rel="stylesheet" href="{lf}.css">
 {fonts}
@@ -43,11 +43,13 @@ os.makedirs(R+'app',exist_ok=True);open(R+'app/index.html','w').write(page(1))
 
 import sys
 if 'world' in sys.argv:
-    d=R+'wsite/world/';os.makedirs(d+'gl',exist_ok=True);os.makedirs(d+'data',exist_ok=True)
-    h=page(2).replace('content="Voetpad"','content="Voetpad World"').replace('show all of South Africa','show Southern Africa').replace(META,'Test version of Voetpad with hiking and cycling trails, 4x4 tracks, campsites, picnic spots, fishing and hunting places in South Africa, its neighbours and New Zealand.')
+    d=R+'wsite/';os.makedirs(d+'gl',exist_ok=True);os.makedirs(d+'data',exist_ok=True)
+    h=page(2).replace('show all of South Africa','show Southern Africa').replace(META,'Topographic map of hiking and cycling trails, 4x4 tracks, campsites, picnic spots, fishing and hunting places in South Africa, its neighbours and New Zealand.')
     open(d+'index.html','w').write(h)
     g=R+'gl/'
     for a,b in [('x5/package/dist/maplibre-gl.js','maplibre-gl.js'),('x5/package/dist/maplibre-gl.css','maplibre-gl.css'),('x-maplibre-maplibre-gl-leaflet/package/leaflet-maplibre-gl.js','leaflet-maplibre-gl.js'),('x-maplibre-contour/package/dist/index.min.js','contour.js')]: shutil.copy(g+a,d+'gl/'+b)
     for f in os.listdir(R+'world/out'): shutil.copy(R+'world/out/'+f,d+'data/'+f)
-    shutil.copy(R+'src/world-sw.js',d+'sw.js')
-    json.dump({'name':'Voetpad World (test)','short_name':'Voetpad World','start_url':'./','scope':'./','display':'standalone','background_color':'#ffffff','theme_color':'#0f4a38','icons':[{'src':'../icon-192.png','sizes':'192x192','type':'image/png'},{'src':'../icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'}]},open(d+'manifest.webmanifest','w'))
+    shutil.copy(R+'src/root-sw.js',d+'sw.js')
+    json.dump({'name':'Voetpad: hiking, cycling and 4x4 trails','short_name':'Voetpad','start_url':'./','display':'standalone','background_color':'#0f4a38','theme_color':'#0f4a38','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any maskable'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any maskable'}]},open(d+'manifest.webmanifest','w'))
+
+    shutil.rmtree(d+'world',ignore_errors=True);os.makedirs(d+'world');shutil.copy(R+'src/moved.html',d+'world/index.html');shutil.copy(R+'src/moved-sw.js',d+'world/sw.js')

@@ -5,7 +5,8 @@ from notes import FIX, ADD, WALK, BIG, INFO
 from fhpack import fishhunt
 from fhnotes import RULES
 from farms import MORE
-from contactnotes import contacts, skey
+from contactnotes import contacts, skey, CUT
+import updates
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw'); O = R.replace('raw', 'out'); os.makedirs(O, exist_ok=True)
 C = [('za','south-africa','South Africa'),('na','namibia','Namibia'),('bw','botswana','Botswana'),('ls','lesotho','Lesotho'),('sz','swaziland','Eswatini'),('mz','mozambique','Mozambique'),('zw','zimbabwe','Zimbabwe'),('nz','new-zealand','New Zealand')]
 BIGR = re.compile(BIG, re.I)
@@ -105,8 +106,7 @@ for cc, src, name in C:
                 r.append([{'Road R332': 'R332 through the reserve', 'Baviaanskloof Road': 'Eastern end'}.get(o['n'], o['n']), o['r'][0][1], None, o['r'][0][3]])
                 l = LN.pop(o['id'], {'l': []}); L['l'] += [[i, x[1]] for x in l['l']]; L['k'] += [[i, x[1]] for x in l.get('k', [])]; T.pop(o['id'])
             n = {**b0, 'id': 'za-baviaanskloof-r332', 'n': 'Baviaanskloof (R332)', 'area': 'Baviaanskloof Nature Reserve', 'r': r, 'wild': 1, 'ev': 3,
-                 'x': 'The nature reserve was reported closed until the end of December 2026 after floods in May and June washed away parts of the road. Phone before you go.',
-                 'chk': ['warn', 'Flood damage. Roads, bridges and access routes were washed away in May 2026 and heavy rain in June cut the R332 again.', '24 June 2026', 'DA Eastern Cape', 'https://ec.da.org.za/2026/06/da-demands-joint-oversight-as-baviaanskloof-closure-threatens-tourism-jobs'],
+                 'chk': updates.BAV,
                  'note': 'Normally a car can drive the 103 km from Willowmore to Zandvlakte, and only a 4x4 may continue through the reserve towards Patensie. There is no fuel on the way. Baviaans Tourism: 044 923 1702. Parks office at Komdomo: 042 283 7912.', 'u': 'https://baviaans.co.za/page/baviaanskloof_info'}
             n.pop('gx', None); T[n['id']] = n; LN[n['id']] = {a: b for a, b in L.items() if b}
     # New Zealand: the official list is the base, the public map fills the gaps
@@ -209,9 +209,20 @@ for cc, src, name in C:
     L = sorted(T.values(), key=lambda o: o['n']); M = [o for o in L if cc != 'nz' or o['lon'] > 160 and -47.5 < o['lat'] < -34]; box = [min(o['lat'] for o in M), min(o['lon'] for o in M), max(o['lat'] for o in M), max(o['lon'] for o in M)]  # New Zealand: main islands only, the rest lies across the date line
     near = {o['near'] for o in L}; PL = [[t[0], t[1], t[2]] for t in d['towns'] if t[3] in ('city', 'town') or t[0] in near] if cc != 'za' else []
     see = [[s[0], s[2], s[3], int(float(re.sub(r'[^\d.].*', '', str(s[4])) or 0))] for s in d.get('sights', []) if s[1] == 'peak' and re.match(r'\d', str(s[4]))] if cc != 'za' else []
-    ct, _, cn_ = contacts(cc, src, R, L, S, True); cm = {}
-    if cc == 'za':                                          # the South African trails and campsites live in the first version's files
-        V = R.replace('world/raw', 'voetpad'); T0 = json.load(open(f'{V}/trails.json')); S0 = json.load(open(f'{V}/spots.json')); _, cm, n2 = contacts(cc, src, R, T0, S0, False, ct); cn_ = {k: cn_[k] + n2[k] for k in cn_}
+    S = [x for x in S if not updates.DROP.match(x.get('n') or '') and not (cc == 'bw' and 'Nkasa Rupara' in (x.get('pl') or ''))]; cm = {}
+    ct, _, cn_ = contacts(cc, src, R, L, S, True); W0 = R.replace('world/raw', 'wsite')
+    def notes(a):
+        for x in a:
+            q = updates.spot(x, cc, [ct[i][1] for i in x.get('ci', [])])
+            if q: x['nt'] = q
+    notes(S)
+    if cc == 'za':                                          # the hand-checked South African trails and campsites have files of their own
+        V = R.replace('world/raw', 'old'); T0 = json.load(open(f'{V}/trails.json')); S0 = json.load(open(f'{V}/spots.json')); _, _, n2 = contacts(cc, src, R, T0, S0, True, ct); cn_ = {k: cn_[k] + n2[k] for k in cn_}
+        for t in T0: t.update(updates.TRAILS.get(t['id'], {}))
+        notes(S0)
+        for x in S0: x.pop('ph', None)
+        for f, a in (('trails', T0), ('spots', S0)): json.dump(a, open(f'{W0}/{f}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('   website', cc, sum(bool(x.get('w') or any(ct[i][4] for i in x.get('ci', []))) for x in L + S + (T0 + S0 if cc == 'za' else [])), 'of', len(L + S + (T0 + S0 if cc == 'za' else [])), 'notes', sum('nt' in x for x in S + (S0 if cc == 'za' else [])))
     print('   contacts', cc, cn_, len(ct), 'different ones')
     for s in S: s.pop('ph', None); s.pop('em', None)
     json.dump({'t': L, 's': S, 'pl': PL, 'pk': see, 'ct': ct, **({'cm': cm} if cm else {})}, open(f'{O}/{cc}.json', 'w'), ensure_ascii=False, separators=(',', ':'))

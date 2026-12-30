@@ -95,7 +95,7 @@ def fishhunt(cc, src, R, towns, BIGR, doc):
         if q: q.update({a: b for a, b in (('ph', ph), ('em', em), ('w', w)) if b and not q.get(a)}); q['top'] = 1; lost['hunt: farm already on the map'] += 1; continue
         if ap: k = nt[(la, lo)]; nt[(la, lo)] += 1; la, lo = round(la + .006 * math.sin(k * 2.1) * (k > 0), 5), round(lo + .006 * math.cos(k * 2.1) * (k > 0), 5)
         pv = min((e for e in d['hunt'] + d['fish'] if e.get('pv')), key=lambda e: dist(e['lat'], e['lon'], la, lo), default={}).get('pv') if cc != 'za' or not ap else None
-        put({'k': 'g', 'n': n, 'lat': la, 'lon': lo, 'ty': 'Hunting farm or outfitter', 'near': nr, 'ph': ph, 'em': em, 'w': w, 'x': x, 'ap': ap, 'top': 2, 'sr': None if cc == 'za' else NT})
+        put({'k': 'g', 'n': n, 'lat': la, 'lon': lo, 'ty': 'Hunting farm or outfitter', 'near': nr, 'ph': ph, 'em': em, 'w': w, 'x': x, 'ap': ap, 'top': 2, 'by': 1 if n == 'Springboknek' else None, 'sr': None if cc == 'za' else NT})
     if doc:
         G = collections.defaultdict(list)
         for f in doc['hunt']['features']:

@@ -23,6 +23,7 @@ FARMS=[
 (Z,'Witkop Safaris',-28.2958,27.9522,1,'Paul Roux','','','https://witkopsafaris.com/',''),
 (Z,'Moredou Jagplaas',-27.1934,25.332,1,'Schweizer-Reneke','+27 84 736 0123','besprekings@jaglekker.co.za','https://jaglekker.co.za/','Bookings go through the agent Jaglekker.'),
 (Z,'Rugania Game Park',-25.77131,27.067,0,'Koster','+27 84 736 0123','besprekings@jaglekker.co.za','https://jaglekker.co.za/','Bookings go through the agent Jaglekker.'),
+(Z,'Springboknek',-27.9207,24.8359,1,'Jan Kempdorp','','','','A hunting place named by a Voetpad user. An official map shows Springboknek as a farm area at Jan Kempdorp. We have no contact details yet.'),
 (N,"Sophienhof's Hunting Safaris",-20.1119,16.1567,1,'Outjo','+264 67 313 1163','','',''),
 (N,'KBS Hunting Safaris',-19.6284,14.8434,1,'Kamanjab','+264 81 129 6936','','',''),
 (N,'Onduri Hunting Safaris',-20.1119,16.1567,1,'Outjo','+264 67 312 125','onduri@iway.na','',''),

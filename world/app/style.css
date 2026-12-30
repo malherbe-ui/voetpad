@@ -20,8 +20,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 /* map */
 #map{position:fixed;inset:0;background:#cfe8f7;z-index:0;font-family:inherit}
-:root[data-theme=dark] #map{filter:brightness(.86)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #map{filter:brightness(.86)}}
+#map::after{content:"";position:absolute;inset:0;z-index:600;pointer-events:none;background:light-dark(transparent,#0002)}
 .leaflet-container a{color:inherit}
 .leaflet-control-attribution{background:#fffc!important;color:#3d4c44!important;font-size:11px!important}
 .leaflet-control-scale-line{background:#fffb!important;border-color:#35453d!important;color:#22312a!important;font:500 12px Barlow,sans-serif!important}
@@ -61,7 +60,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #fab .ib[aria-pressed=true]{background:var(--brand);color:var(--onb)}
 
 /* sheet */
-#sheet{position:fixed;z-index:5;inset:auto 0 0;height:var(--sheet,50vh);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -3px 18px #0c1f1833;display:flex;flex-direction:column;transition:height .26s cubic-bezier(.2,.8,.3,1)}
+#sheet{contain:layout paint style;position:fixed;z-index:5;inset:auto 0 0;height:var(--sheet,50vh);background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -3px 18px #0c1f1833;display:flex;flex-direction:column;transition:height .26s cubic-bezier(.2,.8,.3,1)}
 #sheet.drag{transition:none}
 #grab{flex:none;touch-action:none;cursor:grab;padding:8px 16px 8px;border:0;background:none;width:100%;text-align:start;display:block}
 #grab i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
@@ -159,4 +158,15 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0}dt,dd{margin:0
 .ct{border-top:1px solid var(--line);padding:2px 0}.ct summary{font-weight:600;padding:12px 0;cursor:pointer;list-style-position:inside}.ct dl{margin:0 0 8px}.ct p{margin:0 0 8px}
 .leaflet-world-pane{pointer-events:none}
 
-.cx{padding:10px 0 12px;border-top:1px solid var(--line)}.cx:first-of-type{border-top:0;padding-top:2px}.cx b{display:block}.cx small{display:block;color:var(--mut)}.cx p{margin:3px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.cx .act{margin-top:8px}
+/* quick actions */
+.qa{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--px,16px)*-1) 4px;padding:4px calc(var(--px,16px) - 6px)}.qa::-webkit-scrollbar{display:none}
+.qa>*{flex:0 0 auto;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--ink);font-size:13px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;border-radius:12px}
+.qa i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--brand);transition:transform .12s}.qa>*:active i{transform:scale(.92)}.qa .m i{background:var(--brand);color:var(--onb)}.qa [aria-pressed=true] i{background:var(--okb);color:var(--ok)}
+.hal{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:3px 10px 3px 7px;border:0;border-radius:14px;background:var(--badb);color:var(--bad);font-size:14px;font-weight:600;line-height:1.4}.hal svg.i{width:17px;height:17px}
+.cx{padding:12px 0;border-top:1px solid var(--line)}h3+.cx{border-top:0;padding-top:2px}.cx b{display:block}.cx small{display:block;color:var(--mut);font-size:14px}
+.cl_{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.cl_ svg.i{width:20px;height:20px;color:var(--brand)}.cl_ span{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+/* loading, and small things that make it feel solid */
+.sk{display:flex;gap:14px;padding:16px;border-bottom:1px solid var(--line)}.sk i{width:62px;height:62px;border-radius:12px;background:var(--soft)}.sk span{flex:1;display:grid;gap:10px;align-content:center}.sk b{height:14px;border-radius:7px;background:var(--soft)}.sk b+b{width:60%}.sk{animation:sk 1.3s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}
+.full .leaflet-control-container{opacity:0}.leaflet-control-container{transition:opacity .15s}
+.cl{box-shadow:0 0 0 4px #0f4a3830,0 1px 4px #0005}.b:active,.ch:active,.ib:active{transform:scale(.97)}
+@media(max-width:899px){.leaflet-control-attribution{max-width:calc(100vw - 150px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

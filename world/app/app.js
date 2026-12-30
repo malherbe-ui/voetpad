@@ -12,9 +12,12 @@ const TAGS=['Felt unsafe','Mugging risk','Overgrown path','Poor markers','River 
 const FAC={toilets:['Toilets','toilet-paper'],parking:['Parking','parking'],water:['Drinking water','droplet'],food:['Restaurant','tools-kitchen-2'],play:['Playground','horse-toy'],picnic:['Picnic spot','basket'],hut:['Overnight hut','building-cottage'],camp:['Camping','tent'],wheel:['Part wheelchair friendly','wheelchair']};
 const CFI={'Toilets':'toilet-paper','Showers':'bath','Hot showers':'bath','Drinking water':'droplet','Power points':'plug','Braai':'campfire','Pool':'pool','Caravans':'caravan','Cabins':'building-cottage','Wi-Fi':'wifi','Restaurant':'tools-kitchen-2','Shop':'basket','Dogs allowed':'dog'};
 const F={q:'',y:'',p:'',d:'',k:'',t:'',n:'',on:{}};
-let T=[],BASE=[],PL=[],PK=[],LN=new Map(),SP=[],view=[],shown=40,cur=null,spot=null,only=null,near=null,map,ly={},uid=null,db=null,usr=null,assets=null,dbState='wait',docs=[],reps=new Map(),mine={fav:{},done:{}},names={},draft=null,tab='explore',snap='half',sel=null,here=null,lay={h:1,r:0,c:0,o:0,t:0,p:0,f:0,g:0},CN={},CI=[];
-const PRE=WORLD?'voetpad-w-':'voetpad-',cn=o=>CN[o.cc]?.n||'South Africa',ab=o=>o.cc&&o.cc!=='za';
+let T=[],BASE=[],PL=[],PK=[],LN=new class extends Map{get(k){let g=super.get(k);if(g?.raw){const x=g.raw;g=x.l.map(q=>[q[0],dec(q[1])]);g.k=(x.k||[]).map(q=>[q[0],dec(q[1])]);g.b=L.latLngBounds(g.flatMap(q=>q[1]));this.set(k,g)}return g}},SP=[],view=[],shown=40,cur=null,spot=null,only=null,near=null,map,ly={},uid=null,db=null,usr=null,assets=null,dbState='wait',docs=[],reps=new Map(),mine={fav:{},done:{}},names={},draft=null,tab='explore',snap='half',sel=null,here=null,lay={h:1,r:0,c:0,o:0,t:0,p:0,f:0,g:0},CN={},CI=[];
+const PRE='voetpad-',cn=o=>CN[o.cc]?.n||'South Africa',ab=o=>o.cc&&o.cc!=='za';
 const ls={g(k){try{return JSON.parse(localStorage.getItem(PRE+k))}catch{return null}},s(k,v){try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch{}}};
+/* once: bring over what was saved in the separate test version */
+if(WORLD&&!ls.g('moved')){const mg=(a,b)=>{if(!b||typeof b!=='object')return a;a=a||{};for(const k in b){const x=a[k],y=b[k];if(x===undefined)a[k]=y;else if(x&&y&&typeof x==='object'&&typeof y==='object'&&!Array.isArray(x))mg(x,y)}return a};
+ for(const k of['mine','db']){const w=ls.g('w-'+k);if(w)ls.s(k,mg(ls.g(k),w))}if(!ls.g('layers')&&ls.g('w-layers'))ls.s('layers',ls.g('w-layers'));ls.s('moved',1)}
 Object.assign(mine,ls.g('mine')||{});Object.assign(lay,ls.g('layers')||{});
 const kms=t=>t.r.map(r=>r[1]).filter(Boolean),diffs=t=>[...new Set([...t.r.map(r=>r[3]),t.hg].filter(Boolean))];
 const fk=k=>k>=100?Math.round(k):+k.toFixed(1);
@@ -29,6 +32,7 @@ const DN=['Easy','Moderate','Hard',...(WORLD?['Very hard']:[])],dtx=t=>{const d=
 const bars=t=>{const m=Math.max(0,...diffs(t).map(d=>DN.indexOf(d)+1));return`<span class="df"><i aria-hidden="true">${(m>3?[1,2,3,4]:[1,2,3]).map(n=>`<u class="${n<=m?'o':''}"></u>`).join('')}</i>${dtx(t)||'Not rated'}</span>`};
 const lvl=t=>t.chk?.[0]||'';
 const alert=t=>lvl(t)==='warn'||(reps.get(t.id)||[]).some(r=>r.g?.includes?.('Mugging risk')&&Date.now()-Date.parse(r.at)<9e9);
+const CO=new Intl.Collator('en',{sensitivity:'base'}).compare; // much faster than localeCompare on long lists
 const drive=(t,exact)=>`https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${t.dr?t.dr[0]+','+t.dr[1]:exact?t.lat+','+t.lon:encodeURIComponent([t.n,t.near,cn(t)].filter(Boolean).join(', '))}`;
 const say=s=>{const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,3200)};
 const hasFac=(t,k)=>(t.fa||[]).some(f=>f.replace('~','')===k)||t.f.includes(k);
@@ -49,7 +53,7 @@ function pass(t){
  if(o.picnic&&!hasFac(t,'picnic'))return false;if(o.toilets&&!hasFac(t,'toilets'))return false;if(o.wheel&&!t.f.includes('wheel'))return false;
  if(o.free&&!/^(Free|Most paths are free)/.test(t.fee?.[0]||''))return false;if(o.calm&&alert(t))return false;
  if(o.line&&!LN.has(t.id)&&!t.ln)return false;if(o.rep&&!reps.get(t.id)?.length)return false;
- return !F.q||fold(F.q).split(/\s+/).every(w=>t.z.includes(w));
+ return !F.q||(pass.q===F.q?pass.w:(pass.q=F.q,pass.w=fold(F.q).split(/\s+/))).every(w=>t.z.includes(w));
 }
 const rank=t=>(t.chk?3:0)+(diffs(t).length?3:0)+(kms(t).length?2:0)+(t.pos==='map'?2:0)+(['SP','CN','SF','WW'].includes(t.s)?2:0)+(t.r.length>1?1:0)+(t.h?2:0)-(t.c||t.x?4:0)-(kind(t)==='r'?3:0)+(reps.get(t.id)?.length?2:0);
 let base=[],pointList=[],far=false,close=false; // close: the list shows what is nearest to the phone
@@ -64,15 +68,17 @@ function seen(){const s=map.getSize(),b=wide()?0:Math.min(sheetH(),s.y*.62),top=
 function inView(keep){
  if(!map)return;
  const me=close&&here&&!only&&!F.q&&!near&&tab==='explore',free=me||only||F.q||near||tab==='saved',B=free?null:seen();
- view=B?base.filter(t=>B.contains([t.lat,t.lon])):base.slice();
+ const bs=B&&{a:B.getSouth(),b:B.getWest(),c:B.getNorth(),d:B.getEast()},in_=o=>o.lat>=bs.a&&o.lat<=bs.c&&o.lon>=bs.b&&o.lon<=bs.d;
+ view=B?base.filter(in_):base.slice();
  let ref=near?[near[1],near[2]]:here;const cen=map.getCenter();
  far=false;if(!view.length&&!free&&base.length){far=true;const o=ref||[cen.lat,cen.lng];view=base.map(t=>[dist(o[0],o[1],t.lat,t.lon),t]).sort((a,b)=>a[0]-b[0]).slice(0,15).map(x=>x[1]);ref=o}
  if(ref){for(const t of view)t.km=dist(ref[0],ref[1],t.lat,t.lon)}
  if(near||far||me)view.sort((a,b)=>a.km-b.km);
  else if(F.q){const s=fold(F.q);view.sort((a,b)=>fold(b.n).startsWith(s)-fold(a.n).startsWith(s)||rank(b)-rank(a))}
- else{const m=new Map(view.map(t=>[t,rank(t)]));view.sort((a,b)=>m.get(b)-m.get(a)||a.n.localeCompare(b.n))}
+ else{const m=new Map(view.map(t=>[t,rank(t)]));view.sort((a,b)=>m.get(b)-m.get(a)||CO(a.n,b.n))}
  const c=map.getCenter(),pk=k=>lay[SK[k]]&&tab==='explore'&&!only;
- pointList=SP.filter(s=>pk(s.k)&&(!F.y||(s.cc||'za')===F.y)&&(me||(F.q?(fg(s)?fold(F.q).split(/\s+/).every(w=>s.z.includes(w)):s.z.includes(fold(F.q))):fg(s)||!view.length||!TK.some(k=>lay[k])))&&(me||F.q||B&&B.contains([s.lat,s.lon])));
+ const tk=TK.some(k=>lay[k]),qf=F.q&&fold(F.q),qw=qf&&qf.split(/\s+/);
+ pointList=SP.filter(s=>pk(s.k)&&(me||F.q||B&&in_(s))&&(!F.y||(s.cc||'za')===F.y)&&(me||(F.q?(fg(s)?qw.every(w=>s.z.includes(w)):s.z.includes(qf)):fg(s)||!view.length||!tk)));
  for(const s of pointList)s.km=dist(...(ref||[c.lat,c.lng]),s.lat,s.lon);pointList.sort((a,b)=>!me&&!ref&&!F.q&&(b.top||0)-(a.top||0)||a.km-b.km);
  rows.mix=!me&&!only&&view.length&&pointList.some(fg);if(rows.mix&&!ref)for(const t of view)t.km=dist(c.lat,c.lng,t.lat,t.lon);
  rows.me=me;if(!keep)shown=40;rows();
@@ -104,7 +110,7 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 let KC={};const HOME=WORLD?[[-34.9,12],[-16,40]]:[[-34.9,16.4],[-22.1,32.9]];
 function initMap(){
  for(const k in K)KC[k]=css('--'+k);
- map=L.map('map',{preferCanvas:true,minZoom:WORLD?2:4,maxZoom:17,zoomControl:false,attributionControl:true,maxBounds:WORLD?[[-75,-200],[80,240]]:[[-64,-12],[2,62]],zoomSnap:.5});
+ map=L.map('map',{preferCanvas:true,minZoom:WORLD?2:4,maxZoom:17,zoomControl:false,attributionControl:true,maxBounds:WORLD?[[-75,-200],[80,240]]:[[-64,-12],[2,62]],zoomSnap:matchMedia('(pointer:coarse)').matches?0:.5,wheelPxPerZoomLevel:90});
  map.attributionControl.setPrefix(false).setPosition(wide()?'bottomright':'bottomleft');
  L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
  for(const[p,z]of[['under',150],['world',180],['tiles',190],['base',200],['lines',420],['spots',430],['text',425],['pins',450]]){const e=map.createPane(p);e.style.zIndex=z;if(p==='text'||p==='under')e.style.pointerEvents='none'}
@@ -113,7 +119,9 @@ function initMap(){
  ly.base=BM.layer().addTo(map);BM.onlabels=()=>{clearTimeout(BM.t);BM.t=setTimeout(labels,60)};
  fitTo(HOME,{animate:false});
  if(APP)tiles();if(WORLD)worldMap();
- let mt;map.on('moveend zoomend',()=>{if(WORLD)need();fade();pins();lines();labels();spots();clearTimeout(mt);mt=setTimeout(()=>{if(!cur&&!spot&&(tab==='explore'))inView()},120)});fade();labels();
+ let mt,mf;const idle=self.requestIdleCallback?f=>requestIdleCallback(f,{timeout:700}):f=>setTimeout(f,60);
+ map.on('movestart zoomstart',()=>{clearTimeout(mt);cancelAnimationFrame(mf)});
+ map.on('moveend',()=>{cancelAnimationFrame(mf);mf=requestAnimationFrame(()=>{pins();spots();lines()});clearTimeout(mt);mt=setTimeout(()=>idle(()=>{if(WORLD)need();labels();if(!cur&&!spot&&tab==='explore')inView()}),160)});fade();labels();
 }
 const pad=()=>wide()?{paddingTopLeft:[20,20],paddingBottomRight:[20,20]}:{paddingTopLeft:[16,122],paddingBottomRight:[62,Math.min(sheetH(),innerHeight*.56)+14]};
 const fitTo=(b,o)=>map.fitBounds(b,{...pad(),...o});
@@ -128,28 +136,48 @@ function labels(){
  for(const[,e]of a){if(n>=max)break;const c=LS[e[0]],long=c==='tg'&&e[1].length>14,w=long?86:e[1].length*(c==='t1'?8.2:c==='t2'?7.2:6.1)+6;put(e[2],e[3],e[1],c,w,long?Math.ceil(e[1].length/13)*13:16)}
  if(z>=9){let m=0;for(const p of PK){if(m>=(z<11?8:20))break;if(!B.contains([p[1],p[2]]))continue;if(put(p[1],p[2],p[0]+' '+p[3]+' m','pkl',p[0].length*5.8+44,14,1))m++}}
 }
-const group=(a,S)=>{const z=map.getZoom(),B=map.getBounds().pad(.15),g=new Map();for(const t of a){if(!B.contains([t.lat,t.lon]))continue;const q=map.project([t.lat,t.lon],z),k=Math.floor(q.x/S)+'_'+Math.floor(q.y/S);(g.get(k)||g.set(k,[]).get(k)).push(t)}return g.values()};
+/* Fast map drawing. Positions are worked out once per place, and only what changed on the screen is touched. */
+const WP=o=>{if(o.X==null){const s=Math.sin(Math.max(-85,Math.min(85,o.lat))*Math.PI/180);o.X=(o.lon+180)/360*256;o.Y=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256}return o};
+const frame=(m=0)=>{const z=map.getZoom(),k=2**z,b=map.getPixelBounds(),px=b.max.x-b.min.x,py=b.max.y-b.min.y;return{z,k,a:(b.min.x-m*px)/k,b:(b.min.y-m*py)/k,c:(b.max.x+m*px)/k,d:(b.max.y+m*py)/k}};
+const inF=(o,f)=>{if(o.X==null)WP(o);return o.X>=f.a&&o.X<=f.c&&o.Y>=f.b&&o.Y<=f.d};
+const group=(a,S)=>{const f=frame(.12),q=f.k/S,g=new Map();for(const t of a){if(!inF(t,f))continue;const k=Math.floor(t.X*q)*1e6+Math.floor(t.Y*q),l=g.get(k);l?l.push(t):g.set(k,[t])}return g.values()};
+/* keep the markers that stay, add the new ones, drop the rest */
+const KEEP={m:new Map(),s:new Map(),l:new Map()};
+function sync(k,want){const old=KEEP[k],L_=ly[k];for(const[i,m]of old)if(!want.has(i)){L_.removeLayer(m);old.delete(i)}for(const[i,f]of want)if(!old.has(i)){const m=f();old.set(i,m);L_.addLayer(m)}}
 function pins(){
- if(!map)return;ly.m.clearLayers();const z=map.getZoom();
+ if(!map)return;const z=map.getZoom(),W=new Map();
  for(const a of group(base,z>=13?30:52)){
-  if(a.length===1||cur&&a.includes(cur)&&z>=11){for(const t of a.length===1?a:[cur]){const on=t===cur,k=kind(t),s=on?38:30;
-   L.marker([t.lat,t.lon],{pane:'pins',title:t.n,riseOnHover:true,zIndexOffset:on?900:0,icon:L.divIcon({className:`pin${t.pos==='map'?'':' ap'}${alert(t)?' al':''}${on?' on':''}`,html:ic(K[k][1]),iconSize:[s,s]})}).on('add',e=>e.target._icon.style.setProperty('--k',KC[k])).on('click',()=>go(t.id)).addTo(ly.m)}if(a.length===1)continue;continue}
-  const la=a.reduce((s,t)=>s+t.lat,0)/a.length,lo=a.reduce((s,t)=>s+t.lon,0)/a.length,r=a.length>99?46:a.length>9?39:33;
-  L.marker([la,lo],{pane:'pins',title:a.length+' trails',icon:L.divIcon({className:'cl',html:String(a.length),iconSize:[r,r]})}).on('click',()=>{
-   const b=L.latLngBounds(a.map(t=>[t.lat,t.lon])),same=b.getNorth()-b.getSouth()<.004&&b.getEast()-b.getWest()<.004;
-   if(same||z>=15){only=new Set(a.map(t=>t.id));back();apply();top_();if(snap==='peek')setSnap('half')}else fitTo(b.pad(.1),{maxZoom:Math.max(z+2,9)})}).addTo(ly.m)}
+  const one=a.length===1?a[0]:cur&&z>=11&&a.includes(cur)?cur:null;
+  if(one){const t=one,on=t===cur,k=kind(t),al=alert(t),s=on?38:30;
+   W.set('p'+t.id+(on?1:0)+(al?1:0)+k,()=>L.marker([t.lat,t.lon],{pane:'pins',title:t.n,riseOnHover:true,zIndexOffset:on?900:0,icon:L.divIcon({className:`pin${t.pos==='map'?'':' ap'}${al?' al':''}${on?' on':''}`,html:ic(K[k][1]),iconSize:[s,s]})}).on('add',e=>e.target._icon.style.setProperty('--k',KC[k])).on('click',()=>go(t.id)));continue}
+  let la=0,lo=0;for(const t of a){la+=t.lat;lo+=t.lon}la/=a.length;lo/=a.length;const r=a.length>99?46:a.length>9?39:33;
+  W.set('c'+a.length+'_'+la.toFixed(5)+lo.toFixed(5),()=>L.marker([la,lo],{pane:'pins',title:a.length+' trails',icon:L.divIcon({className:'cl',html:a.length>999?(a.length/1000).toFixed(1)+'k':String(a.length),iconSize:[r,r]})}).on('click',()=>{
+   const z=map.getZoom(),b=L.latLngBounds(a.map(t=>[t.lat,t.lon])),same=b.getNorth()-b.getSouth()<.004&&b.getEast()-b.getWest()<.004;
+   if(same||z>=15){only=new Set(a.map(t=>t.id));back();apply();top_();if(snap==='peek')setSnap('half')}else fitTo(b.pad(.1),{maxZoom:Math.max(z+2,9)})}))}
+ sync('m',W);
 }
 function lines(){
- if(!map)return;ly.l.clearLayers();if(map.getZoom()<9.5)return;const B=map.getBounds();let n=0;
- for(const t of base){const l=LN.get(t.id);if(!l||t.id===cur?.id||n>140)continue;if(!B.intersects(l.b))continue;n++;const g=l.map(x=>x[1]).concat((l.k||[]).map(x=>x[1]));
-  L.polyline(g,{renderer:ly.rlines,weight:5,color:'#fff',opacity:.75,interactive:false}).addTo(ly.l);
-  L.polyline(g,{renderer:ly.rlines,weight:2.6,color:KC[kind(t)],opacity:.95}).on('click',()=>go(t.id)).addTo(ly.l)}
+ if(!map)return;const W=new Map();if(map.getZoom()>=9.5){const f=frame(),B=map.getBounds();let n=0;
+  for(const t of base){if(n>120)break;if(t.id===cur?.id||!LN.has(t.id))continue;WP(t);
+   const m=(Math.max(3,t.km_||(t.km_=Math.max(3,...kms(t),t.h?.d||0)*1.3)))/156.5/Math.cos(t.lat*Math.PI/180);if(t.X<f.a-m||t.X>f.c+m||t.Y<f.b-m||t.Y>f.d+m)continue;
+   const l=LN.get(t.id);if(!B.intersects(l.b))continue;n++;
+   W.set(t.id,()=>{const g=l.map(x=>x[1]).concat((l.k||[]).map(x=>x[1]));return L.layerGroup([L.polyline(g,{renderer:ly.rlines,weight:5,color:'#fff',opacity:.75,interactive:false,smoothFactor:1.6}),L.polyline(g,{renderer:ly.rlines,weight:2.6,color:KC[kind(t)],opacity:.95,smoothFactor:1.6}).on('click',()=>go(t.id))])})}}
+ sync('l',W);
 }
+/* many small dots as one drawing, instead of one map object each */
+const Dots=L.Path.extend({options:{interactive:true,fill:true},initialize(o){L.setOptions(this,o);this.d=[]},
+ set(d){this.d=d;if(this._map){this._reset()}},getBounds(){return this._map.getBounds()},
+ _project(){const m=this._map,z=m.getZoom(),k=2**z,o=m.getPixelOrigin(),b=[],sz=m.getSize();for(const s of this.d){WP(s);b.push([s.X*k-o.x,s.Y*k-o.y,s])}this.q=b;const a=m.containerPointToLayerPoint([-sz.x,-sz.y]),c=m.containerPointToLayerPoint([2*sz.x,2*sz.y]);this._pxBounds=L.bounds(a,c)},
+ _update(){if(this._map)this._renderer._dots(this)},_updatePath(){this._renderer._dots(this)},
+ _containsPoint(p){return!!this.near(p)},near(p){let m=null,b=196;for(const q of this.q||[]){const d=(q[0]-p.x)**2+(q[1]-p.y)**2;if(d<b){b=d;m=q[2]}}return m}});
+L.Canvas.include({_dots(l){if(!this._drawing||!l.q)return;const g=this._ctx,z=l._map.getZoom(),r=z<7?3.2:4.6,by=new Map();for(const q of l.q){const k=q[2].k;(by.get(k)||by.set(k,[]).get(k)).push(q)}g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=1.2;for(const[k,a]of by){g.fillStyle=KC[SK[k]];g.beginPath();for(const q of a){g.moveTo(q[0]+r,q[1]);g.arc(q[0],q[1],r,0,6.283)}g.fill();g.stroke()}}});
 function spots(){
- if(!map)return;ly.s.clearLayers();if(tab!=='explore'&&!spot)return;const z=map.getZoom(),a=SP.filter(s=>lay[SK[s.k]]||s===spot);if(!a.length)return;
- if(z<9.5&&a.length>60){const B=map.getBounds();for(const s of a){if(!B.contains([s.lat,s.lon]))continue;const k=SK[s.k];if(s===spot)continue;L.circleMarker([s.lat,s.lon],{renderer:ly.rspots,radius:z<7?3.4:5,weight:1.2,color:'#fff',fillColor:KC[k],fillOpacity:1}).on('click',()=>goSpot(s)).addTo(ly.s)}}
- for(const g of group(z<9.5&&a.length>60?a.filter(s=>s===spot):a,z>=13?24:34)){const s=g.includes(spot)?spot:g[0],k=SK[s.k];
-  L.marker([s.lat,s.lon],{pane:'spots',title:s.n||K[k][0],icon:L.divIcon({className:'pin sp'+(s===spot?' on':''),html:ic(K[k][1]),iconSize:s===spot?[36,36]:[27,27]})}).on('add',e=>e.target._icon.style.setProperty('--k',KC[k])).on('click',()=>g.length>1&&z<13&&!g.includes(spot)?map.setView([s.lat,s.lon],Math.min(17,z+2)):goSpot(s)).addTo(ly.s)}
+ if(!map)return;const W=new Map(),z=map.getZoom(),on=tab==='explore'||spot,a=on?SP.filter(s=>lay[SK[s.k]]||s===spot):[],few=z>=9.5||a.length<=60;
+ if(!ly.dots){ly.dots=new Dots({renderer:ly.rspots});ly.dots.on('click',e=>{const s=ly.dots.near(map.latLngToLayerPoint(e.latlng));if(s)goSpot(s)})}
+ if(few){if(map.hasLayer(ly.dots))map.removeLayer(ly.dots)}else{const f=frame(.15),v=a.filter(s=>s!==spot&&inF(s,f));if(!map.hasLayer(ly.dots))map.addLayer(ly.dots);ly.dots.set(v)}
+ for(const g of group(few?a:a.filter(s=>s===spot),z>=13?24:34)){const s=g.includes(spot)?spot:g[0],k=SK[s.k],me=s===spot,many=g.length>1&&!me;
+  W.set(s.lat+','+s.lon+k+(me?1:0)+(many?'+':''),()=>L.marker([s.lat,s.lon],{pane:'spots',title:s.n||K[k][0],icon:L.divIcon({className:'pin sp'+(me?' on':''),html:ic(K[k][1]),iconSize:me?[36,36]:[27,27]})}).on('add',e=>e.target._icon.style.setProperty('--k',KC[k])).on('click',()=>many&&map.getZoom()<13?map.setView([s.lat,s.lon],Math.min(17,map.getZoom()+2)):goSpot(s)))}
+ sync('s',W);
 }
 function pick(t,move=true){
  ly.sel.clearLayers();const l=LN.get(t.id);
@@ -162,8 +190,9 @@ function pick(t,move=true){
 
 /* sheet */
 const H=()=>innerHeight,hs={peek:()=>62+66+8,half:()=>Math.round(H()*.53),full:()=>H()-122};
-const sheetH=()=>wide()?0:(parseFloat(document.documentElement.style.getPropertyValue('--sheet'))||hs.half());
-function setH(px){document.documentElement.style.setProperty('--sheet',px+'px');$('fab').style.opacity=px>H()*.72&&!wide()?0:1;$('fab').style.pointerEvents=px>H()*.72&&!wide()?'none':''}
+let shH=0,shF=0;const sheetH=()=>wide()?0:shH||hs.half();
+function setH(px){shH=px;if(!shF)shF=requestAnimationFrame(()=>{shF=0;paintH()});}
+function paintH(){const px=shH;document.body.classList.toggle('full',!wide()&&px>H()*.72);for(const e of[$('sheet'),$('fab'),document.querySelector('#map .leaflet-control-container')])e?.style.setProperty('--sheet',px+'px');$('fab').style.opacity=px>H()*.72&&!wide()?0:1;$('fab').style.pointerEvents=px>H()*.72&&!wide()?'none':''}
 function setSnap(s){snap=s;setH(hs[s]())}
 {const g=$('grab'),s=$('sheet');let y0,h0,mv=0,t0;
  g.onpointerdown=e=>{if(wide())return;y0=e.clientY;h0=sheetH();mv=0;t0=e.timeStamp;try{g.setPointerCapture(e.pointerId)}catch{}s.classList.add('drag')};
@@ -205,15 +234,15 @@ function detail(){
  for(const f of t.f)if(FAC[f]&&!fa.has(f))fa.set(f,f==='picnic'&&t.pk!=null?(t.pk<.2?'At the trail':t.pk+' km away'):'');
  const camps=SP.filter(s=>s.k==='c'&&Math.abs(s.lat-t.lat)<.25&&Math.abs(s.lon-t.lon)<.3).map(s=>[dist(t.lat,t.lon,s.lat,s.lon),s]).filter(x=>x[0]<20).sort((a,b)=>a[0]-b[0]).slice(0,4);
  const pos=exact?'':t.pos==='area'?'The pin shows the general area, not the start. Google Maps will search for the trail by name.':'The start is not mapped yet, so the pin is on the nearest town. Google Maps will search for the trail by name.';
- const st=[[kl(t)||'Not listed','Distance']];if(t.h&&t.h.l===''&&(!t.r[0][1]||Math.abs(t.h.d-t.r[0][1])<.25*t.r[0][1]+1))st.push([t.h.u+' m','Climb']);if(days>1)st.push([days+' days','Time']);else if(t.tm)st.push([esc(t.tm),'Time']);else if(hr)st.push([hr,'Walking, about']);if(k!=='r')st.push([dtx(t)||'Not rated','Difficulty']);else st.push(['Saturdays','Every week']);
- $('det').innerHTML=`<div class="hd"><button class="ib" id="bk" aria-label="Back to the list">${ic('arrow-left')}</button><div><h2>${esc(t.n)}</h2><p class="mut" style="margin:3px 0 0">${esc(where(t))}</p></div><button class="ib" id="shr" aria-label="Share this trail">${ic('share-2')}</button></div>
+ const st=[[kl(t)||'Not listed','Distance']];if(t.h&&t.h.l===''&&(!t.r[0][1]||Math.abs(t.h.d-t.r[0][1])<.25*t.r[0][1]+1))st.push([t.h.u+' m','Climb']);if(days>1)st.push([days+' days','Time']);else if(t.tm)st.push([esc(t.tm),'Time']);else if(hr)st.push(['± '+hr,'Walking']);if(k!=='r')st.push([dtx(t)||'Not rated','Difficulty']);else st.push(['Saturdays','Every week']);
+ $('det').innerHTML=`<div class="hd"><button class="ib" id="bk" aria-label="Back to the list">${ic('arrow-left')}</button><div><h2>${esc(t.n)}</h2><p class="mut" style="margin:3px 0 0">${esc(where(t))}</p>${alert(t)&&t.chk?`<button class="hal" id="hal">${ic('alert-triangle')}Safety alert</button>`:''}</div><button class="ib" id="shr" aria-label="Share this trail">${ic('share-2')}</button></div>
  <div class="pad" style="${kv(k)}">
  <div class="st">${st.map(s=>`<div><b>${esc(s[0])}</b><span>${s[1]}</span></div>`).join('')}</div>
+ ${WORLD?quick(t):''}
  ${t.c?note('warn','alert-triangle','Listed as closed','<p>The trail directory lists this one as closed. Contact the owner before planning a trip.</p>'):''}${t.x?note('warn','alert-triangle','Notice',`<p>${esc(t.x)}</p>`):''}
  ${t.gap?note('no','route','Route in parts',`<p>The public map shows this trail in ${t.gap} separate parts. Ask locally how they connect.</p>`):''}${t.wild?note('warn','alert-triangle',k==='o'?'Dangerous animals':'Wildlife area',k==='o'?'<p>This track runs through land where lion, elephant or buffalo may roam. Stay in your vehicle except at marked camps and picnic sites, and pay the park or concession fee first.</p>':'<p>Large wild animals may roam here. Do not walk without a guide from the reserve.</p>'):''}
  ${k==='r'?'':c?note(c[0],{warn:'alert-triangle',care:'shield',ok:'shield-check'}[c[0]],{warn:'Safety alert',care:'Take care here',ok:'What visitors report'}[c[0]],`<p>${esc(c[1])}</p>${stale(c[2])?'<p><b>Older information.</b> Things may have changed, so ask before you go.</p>':''}<small>${esc(c[2][0].toUpperCase()+c[2].slice(1))}, ${link(c[4],c[3])}</small>`):t.s==='DOC'?note('no','info-circle','Check for alerts today',`<p>The Department of Conservation shows closures, slips and storm damage on the page of this track. ${link(t.u,'Open the official page')}</p>`):note('no','info-circle','No recent safety report found',`<p>That does not mean it is safe. Ask ${k==='o'?'at the gate or a local 4x4 club':'the owner or a local hiking club'}, and leave a report after your visit.</p>`)}
  ${pos?note('no','map-2','Approximate position',`<p>${pos}</p>`):''}
- <div class="act"><button class="b" id="dn" aria-pressed="${!!mine.done[t.id]}">${ic('circle-check','nf')}<span>${mine.done[t.id]?'Hiked':'Mark as hiked'}</span></button><a class="b" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t.n+' '+(t.near||'')+' '+cn(t))}">${ic('photo')}Photos</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${t.lat.toFixed(3)},${t.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>
  ${exact&&k!=='r'?`<p class="mut">${!t.dr&&WORLD?'Drive there takes you to the pin, which is where the line on the map starts.':t.dr?.[2]==='p'?'Drive there takes you to the parking area closest to the trail.':'Drive there takes you to the road closest to the trail. No parking area is mapped.'} ${k==='o'||t.s==='DOC'?'':'Check with the owner which gate to use.'}</p>`:''}${here?`<p class="mut" id="kmh"></p>`:''}
  <div id="wx"></div>${fire(t.p,t)}<div id="gal"></div>${WORLD?contact(t):''}
  <h3>${t.r.length>1?t.r.length+' routes':'Route'}</h3>
@@ -233,8 +262,8 @@ ${t.part?`<p class="mut">Only ${t.part} km of this trail is on the public map so
  ${camps.length&&k!=='r'?`<h3>Camping nearby</h3>${camps.map(([d,s])=>`<button class="near" data-sp="${SP.indexOf(s)}"><b>${esc(s.n)}</b><span>${d<1?'Under 1':Math.round(d)} km</span><small>${esc(s.fa?.join(', ')||'Facilities not recorded')}</small></button>`).join('')}${exact?'':'<p class="mut">Measured from the approximate pin.</p>'}`:''}
  ${WORLD?outdoors(t,k):''}<h3 id="rep">Hiker reports</h3><div id="rp"></div><div id="rf"></div>
  <p class="mut" style="margin-top:22px">Trail details: ${link(t.u,SRC[t.s])}. Trails change, so check with the owner before you travel. Emergency: ${(CN[t.cc]?.em||[['','112']]).slice(0,3).map(e=>`${esc(e[0])} <a href="tel:${e[1]}">${e[1]}</a>`).join(', ')}.</p></div>`;
- $('bk').onclick=back;$('shr').onclick=async()=>{const u=location.href;try{if(navigator.share)return await navigator.share({title:t.n,url:u});await navigator.clipboard.writeText(u);say('Link copied')}catch(e){if(e.name!=='AbortError')say('Copy the link from the address bar')}};
- $('dn').onclick=()=>{mine.done[t.id]?delete mine.done[t.id]:mine.done[t.id]=1;saveMine();const y=!!mine.done[t.id];$('dn').ariaPressed=y;$('dn').querySelector('span').textContent=y?'Hiked':'Mark as hiked'};
+ $('hal')&&($('hal').onclick=()=>$('det').querySelector('.nt.warn')?.scrollIntoView({behavior:'smooth',block:'center'}));$('bk').onclick=back;$('shr').onclick=async()=>{const u=location.href;try{if(navigator.share)return await navigator.share({title:t.n,url:u});await navigator.clipboard.writeText(u);say('Link copied')}catch(e){if(e.name!=='AbortError')say('Copy the link from the address bar')}};
+ if($('dn'))$('dn').onclick=()=>{mine.done[t.id]?delete mine.done[t.id]:mine.done[t.id]=1;saveMine();const y=!!mine.done[t.id];$('dn').ariaPressed=y;say(y?'Marked as done. You find it under Saved':'No longer marked as done')};
  for(const b of $('det').querySelectorAll('[data-r]'))b.onclick=()=>{sel=sel===+b.dataset.r?null:+b.dataset.r;for(const x of $('det').querySelectorAll('[data-r]'))x.ariaPressed=sel===+x.dataset.r;if(!wide())setSnap('half');pick(t)};
  for(const b of $('det').querySelectorAll('[data-sp]'))b.onclick=()=>goSpot(SP[+b.dataset.sp]);
  bar(t,exact);height(t.h);reports();form();if(APP)extras(t);
@@ -249,10 +278,11 @@ function four(t){
 function spotPage(){
  const s=spot,k=SK[s.k];if(fg(s))return placePage(s,k);show('det');if(!wide())setSnap('half');
  const nt=T.filter(t=>t.pos==='map'&&kind(t)!=='r'&&Math.abs(t.lat-s.lat)<.2&&Math.abs(t.lon-s.lon)<.25).map(t=>[dist(s.lat,s.lon,t.lat,t.lon),t]).filter(x=>x[0]<15).sort((a,b)=>a[0]-b[0]).slice(0,5);
- $('det').innerHTML=`<div class="hd"><button class="ib" id="bk" aria-label="Back to the list">${ic('arrow-left')}</button><div><h2>${esc(s.n||'Picnic spot')}</h2><p class="mut" style="margin:3px 0 0">${{t:'Campsite',p:'Picnic area'}[k]}${s.pl?', '+esc(s.pl):''}${ab(s)?', '+cn(s):''}</p></div></div><div class="pad">
+ $('det').innerHTML=`<div class="hd"><button class="ib" id="bk" aria-label="Back to the list">${ic('arrow-left')}</button><div><h2>${esc(s.n||'Picnic spot')}</h2><p class="mut" style="margin:3px 0 0">${{t:'Campsite',p:'Picnic area'}[k]}${s.pl?', '+esc(s.pl):''}${ab(s)?', '+cn(s):''}</p>${s.nt?.[0]==='warn'?`<span class="hal">${ic('alert-triangle')}${esc(s.nt[1])}</span>`:''}</div></div><div class="pad" style="${kv(k)}">
+ ${quick(s)}${s.nt?note(s.nt[0],{warn:'alert-triangle',care:'shield',ok:'shield-check'}[s.nt[0]],esc(s.nt[1]),`<p>${esc(s.nt[2])}</p><small>${esc(s.nt[3])}, ${link(s.nt[5],s.nt[4])}</small>`):''}
  ${`<h3 style="margin-top:14px">Facilities</h3>${s.fa?`<ul class="fc">${s.fa.map(f=>`<li>${ic(CFI[f]||'circle-check')}<span>${esc(f)}</span></li>`).join('')}</ul>`:'<p>Not recorded. Phone ahead and ask about water, toilets and security.</p>'}`}${s.x?`<h3>About this site</h3><p>${esc(s.x)}</p>`:''}${s.ex?`<p>${s.ex.map(esc).join('. ')}.</p>`:''}${s.wild?note('warn','alert-triangle','Wildlife area','<p>Large wild animals may walk through the camp. Most sites have no fence. Stay close to your vehicle or tent after dark and pack all food away.</p>'):''}
- ${k==='t'&&s.s!=='DOC'?note('no','info-circle','No safety report checked','<p>We have not checked reviews for this campsite. Read recent reviews on Google Maps before you book, and ask about access control at night.</p>'):''}
- <div class="act">${s.ph&&!WORLD?`<a class="b" href="tel:${esc(s.ph.replace(/[^+\d]/g,''))}">${ic('phone')}Call</a>`:''}${/^https?:/.test(s.w||'')?`<a class="b" href="${esc(s.w)}" target="_blank" rel="noopener">${ic('world')}Website</a>`:''}<a class="b" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n?s.n+' '+s.lat+','+s.lon:s.lat+','+s.lon)}" target="_blank" rel="noopener">${ic('star')}Reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${s.lat.toFixed(3)},${s.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>${WORLD?contact(s):''}
+ ${k==='t'&&s.s!=='DOC'&&!s.nt?note('no','info-circle','No safety report checked','<p>We have not checked reviews for this campsite. Read recent reviews on Google Maps before you book, and ask about access control at night.</p>'):''}
+ ${WORLD?contact(s):''}
  ${nt.length?`<h3>Trails nearby</h3>${nt.map(([d,t])=>`<button class="near" data-t="${esc(t.id)}"><b>${esc(t.n)}</b><span>${d<1?'Under 1':Math.round(d)} km</span><small>${esc([kl(t),dtx(t)].filter(Boolean).join(', ')||'Length not listed')}</small></button>`).join('')}`:''}
  <p class="mut" style="margin-top:20px">Position and facilities: ${s.s==='DOC'?'Department of Conservation Te Papa Atawhai, CC BY':'OpenStreetMap'}.</p></div>`;
  $('bk').onclick=back;for(const b of $('det').querySelectorAll('[data-t]'))b.onclick=()=>go(b.dataset.t);
@@ -319,7 +349,7 @@ function merge(){
   for(const[id,p]of Object.entries(d.posts||{})){if(!p||p.gone||!p.t)continue;(reps.get(p.t)||reps.set(p.t,[]).get(p.t)).push({...p,id,u:s.id})}
   for(const[id,a]of Object.entries(d.adds||{})){if(!a||typeof a.n!=='string')continue;const p=PL.find(p=>p[0]===a.t);if(!p)continue;add.push({id:'u-'+id.replace(/[^a-z0-9-]/gi,''),n:a.n,lat:p[1],lon:p[2],p:a.p||'',near:p[0],area:'',k:['h','r','c'].includes(a.y)?a.y:'h',r:[['Full trail',+a.k||null,null,['Easy','Moderate','Hard'].includes(a.d)?a.d:'']],s:'U',pos:'town',sh:'',f:[],u:'',note:String(a.o||'')})}}
  for(const a of reps.values())a.sort((x,y)=>String(y.at).localeCompare(String(x.at)));
- T=T.filter(t=>t.s!=='U').concat(add.map(z)).sort((a,b)=>a.n.localeCompare(b.n));
+ T=T.filter(t=>t.s!=='U').concat(add.map(z)).sort((a,b)=>CO(a.n,b.n));
 }
 async function live(){
  const c=APP?{use:async n=>n==='db'?localDB:n==='assets'?photoDB:{id:async()=>'me',can:async()=>true,canEdit:async()=>true,profiles:async()=>({me:{name:'You'}})}}:self.claude;
@@ -417,7 +447,7 @@ async function start(st){
  try{[T,PL]=await(WORLD?worldStart(get):Promise.all(['trails.json','places.json'].map(get)))}catch(e){console.warn('load',e);$('cnt').textContent='The trails could not load';$('sub').textContent='Check your signal and reload.';return}
  T.forEach(z);$('towns').innerHTML=PL.map(p=>`<option value="${esc(p[0])}">`).join('');
  if(st?.F){Object.assign(F,st.F);$('q').value=F.q||''}
- initMap();for(const b of $('tabs').children)if(b.dataset.tab==='explore')b.setAttribute('aria-current','page');
+ initMap();paintH();for(const b of $('tabs').children)if(b.dataset.tab==='explore')b.setAttribute('aria-current','page');
  $('fab').innerHTML=APP?`${WORLD?`<button class="ib" id="wc" aria-label="Choose a country">${ic('world')}</button>`:''}<button class="ib" id="tl" aria-label="Change map style" aria-pressed="false">${ic('stack-2')}</button><button class="nm" id="gps" aria-pressed="false">${ic('current-location')}<span>Near me</span></button>`:`<button class="ib" id="zi" aria-label="Zoom in">${ic('plus')}</button><button class="ib" id="zo" aria-label="Zoom out">${ic('minus')}</button>`;
  if(APP)appStart();else{$('zi').onclick=()=>map.zoomIn(1);$('zo').onclick=()=>map.zoomOut(1)}
  apply();

@@ -1,13 +1,14 @@
 /* light topographic base map, drawn from OpenStreetMap data packed in m/ */
-const BM=(()=>{const BP=self.VOETPAD_WORLD?'../':'';
+/* the drawing itself, which runs in a background worker when the phone can, so the map stays smooth */
+const BMcore=(BP,onl)=>{
  const C={land:'#fdfdfb',nb:'#f4f4f1',sea:'#cfe8f7',w:'#bee3fb',wl:'#8cc6e8',riv:'#86c5cf',u:'#e4e4e2',k:'#dfecc9',g:'#e4efd0',gl:'#b9cf98',f:'#edf3e1',s:'#f6efdc',v:'#e3f0ee',b4:'#8d8d8d',b6:'#b4b4b4',r1:'#8a8d90',r2:'#a3a6a8',r3:'#b7b9ba',r4:'#cbc8c2',r5:'#dad8d4',path:'#b98f5a'};
  let O=null,shade=null;const cache=new Map(),labs=new Map();
  const DEC=(s,ring)=>{const o=[];for(const f of s.split('#')){if(!f)continue;const rs=[];let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of (ring?f.split(' '):[f])){const p=[];let i=0,x=0,y=0;const n=()=>{let r=0,h=0,c;do{c=q.charCodeAt(i++);c=(c===33?92:c)-63;r|=(c&31)<<h;h+=5}while(c>=32);return r&1?~(r>>1):r>>1};while(i<q.length){x+=n();y+=n();p.push(x,y);if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}rs.push(p)}rs.b=[a,b,c,d];o.push(rs)}return o};
  const RING='lzwugkfsv';
  const parse=(j,ox,oy,res)=>{const o={ox,oy,res,L:{}};for(const k in j){if(k==='t'||k==='i'||k==='o')continue;o.L[k]=j[k]===1?1:DEC(j[k],RING.includes(k)&&k.length===1)}return o};
  const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()});
- const load=(u,ox,oy,res,lk)=>{let p=cache.get(u);if(p){cache.delete(u);cache.set(u,p);return p}p=get(u).then(j=>{if(lk&&j.t){labs.set(lk,j.t);BM.onlabels?.()}return parse(j,ox,oy,res)});p.catch(()=>cache.delete(u));cache.set(u,p);if(cache.size>42){const k=cache.keys().next().value;cache.delete(k)}return p};
- const ready=Promise.all([get(BP+'m/o.json').then(j=>{labs.set('o',j.t);O=parse(j,...j.o);O.i=j.i;BM.onlabels?.()}),new Promise(y=>{const i=new Image();i.onload=()=>{shade=i;y()};i.onerror=y;i.src=BP+'shade.jpg'})]);
+ const load=(u,ox,oy,res,lk)=>{let p=cache.get(u);if(p){cache.delete(u);cache.set(u,p);return p}p=get(u).then(j=>{if(lk&&j.t){labs.set(lk,j.t);onl()}return parse(j,ox,oy,res)});p.catch(()=>cache.delete(u));cache.set(u,p);if(cache.size>42){const k=cache.keys().next().value;cache.delete(k)}return p};
+ const ready=Promise.all([get(BP+'m/o.json').then(j=>{labs.set('o',j.t);O=parse(j,...j.o);O.i=j.i;onl()}),new Promise(y=>{fetch(BP+'shade.jpg').then(r=>r.blob()).then(b=>createImageBitmap(b)).then(i=>{shade=i;y()},()=>y())})]);
  const mx=l=>(l+180)/360*256,my=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*256,SB=[mx(15),my(-21.5),mx(35),my(-35.5)];
  function draw(g,z,X,Y,srcs){ // tile origin in z8 units
   const n=2**(z-8),px=256*n,x0=X/n,y0=Y/n,w=1/n;
@@ -32,10 +33,21 @@ const BM=(()=>{const BP=self.VOETPAD_WORLD?'../':'';
   if(z>=13){const r=z===13?.9:z===14?2.2:z===15?4:7;if(z>=14){line(['6'],'#cfcfcd',r+1.2);line(['6'],'#fff',r)}else line(['6'],'#cdcdca',r)}
   const cased=z>=14;for(const k of[5,4,3,2,1]){const v=wd(k);if(!v)continue;if(cased)line([''+k],k<3?'#8f9294':'#c2c2bf',v+1.4);line([''+k],cased?(k===1?'#d9dadb':k===2?'#ececec':'#fff'):C['r'+k],v)}
  }
- const Lay=L.GridLayer.extend({createTile(c,done){const e=document.createElement('canvas'),d=Math.min(2,Math.max(1.5,devicePixelRatio||1));e.width=e.height=256*d;const g=e.getContext('2d');g.scale(d,d);
-  ready.then(async()=>{const z=c.z,n=2**(z-8);let srcs=[O];
+
+ const tile=async(g,c)=>{await ready;const z=c.z,n=2**(z-8);let srcs=[O];
    if(z>=9){const a=Math.floor(c.x/n),b=Math.floor(c.y/n),id=a+'_'+b;srcs=[];if(id in O.i){srcs.push(await load(`${BP}m/m${id}.json`,a,b,8192,id).catch(()=>O));const k=O.i[id];if(k&&z>=12){const i=Math.floor((c.x/n-a)*k),j=Math.floor((c.y/n-b)*k);await load(`${BP}m/d${id}_${i}_${j}.json`,a,b,32768).then(s=>srcs.push(s),()=>{})}}else srcs=[{...O,L:{l:O.L.l,z:O.L.z}}]}
-   draw(g,z,c.x,c.y,srcs);done(null,e)}).catch(x=>done(x,e));return e}});
- return{layer:()=>new Lay({maxZoom:17,minZoom:3,tileSize:256,keepBuffer:3,updateWhenZooming:false,pane:'under',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}),ready,
-  labels(z,B){if(z<9)return labs.get('o')||[];const o=[],n=B.getNorthWest(),s=B.getSouthEast(),t=(l,f)=>Math.floor(f(l));for(let x=t(n.lng,l=>mx(l));x<=t(s.lng,l=>mx(l));x++)for(let y=t(n.lat,l=>my(l));y<=t(s.lat,l=>my(l));y++){const a=labs.get(x+'_'+y);if(a)o.push(...a)}return o}};
+   draw(g,z,c.x,c.y,srcs)};
+ return{tile,labs,ready}};
+const BM=(()=>{
+ let W=null,main=null,n=0;const jobs=new Map(),labs=new Map(),onl=()=>BM.onlabels?.(),base=new URL('.',location.href).href;
+ const local=()=>main||(main=BMcore('',()=>{for(const[k,v]of main.labs)labs.set(k,v);onl()}));
+ try{if(self.OffscreenCanvas&&self.Worker&&new OffscreenCanvas(1,1).getContext('2d')){
+  W=new Worker(URL.createObjectURL(new Blob(['const B=('+BMcore+")("+JSON.stringify(base)+",()=>{postMessage({l:[...B.labs]})});onmessage=async e=>{const[i,c,d]=e.data;try{const o=new OffscreenCanvas(256*d,256*d),g=o.getContext('2d');g.scale(d,d);await B.tile(g,c);const b=o.transferToImageBitmap();postMessage({i,b},[b])}catch(x){postMessage({i,x:String(x)})}}"],{type:'text/javascript'})));
+  W.onmessage=e=>{const m=e.data;if(m.l){for(const[k,v]of m.l)labs.set(k,v);return onl()}jobs.get(m.i)?.(m);jobs.delete(m.i)};
+  W.onerror=()=>{W=null;for(const f of jobs.values())f({x:'worker'});jobs.clear()}}}catch{W=null}
+ const Lay=L.GridLayer.extend({createTile(c,done){const e=document.createElement('canvas'),d=Math.min(1.75,Math.max(1.25,devicePixelRatio||1));e.width=e.height=256*d;
+  const here=()=>{const g=e.getContext('2d');g.scale(d,d);local().tile(g,c).then(()=>done(null,e),x=>done(x,e))};
+  if(!W)here();else{const i=++n;jobs.set(i,m=>{if(m.x)return here();const g=e.getContext('2d');g.drawImage(m.b,0,0);m.b.close();done(null,e)});W.postMessage([i,{x:c.x,y:c.y,z:c.z},d])}return e}});
+ return{layer:()=>new Lay({maxZoom:17,minZoom:3,tileSize:256,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:true,pane:'under',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}),
+  labels(z,B){if(z<9)return labs.get('o')||[];const o=[],n=B.getNorthWest(),s=B.getSouthEast(),mx=l=>(l+180)/360*256,my=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*256,t=(l,f)=>Math.floor(f(l));for(let x=t(n.lng,l=>mx(l));x<=t(s.lng,l=>mx(l));x++)for(let y=t(n.lat,l=>my(l));y<=t(s.lat,l=>my(l));y++){const a=labs.get(x+'_'+y);if(a)o.push(...a)}return o}};
 })();

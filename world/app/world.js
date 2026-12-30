@@ -1,38 +1,39 @@
-/* world test version: country packs, world map, country picker */
+/* all countries: country packs, world map, country picker */
 const LL={},LS_={};let packs=0; // lists and line files already asked for
 const box=c=>L.latLngBounds([c.box[0],c.box[1]],[c.box[2],c.box[3]]),cbox=y=>y==='za'?L.latLngBounds([[-34.9,16.4],[-22.1,32.9]]):box(CN[y]);
 const wget=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()};
 async function worldStart(get){
- CI.push(...await get('data/index.json?v=5'));for(const c of CI)CN[c.cc]=c;
- const[t,p,...o]=await Promise.all([get('../trails.json'),get('../places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json?v=5`).catch(()=>null))]);
+ CI.push(...await get('data/index.json?v=6'));for(const c of CI)CN[c.cc]=c;
+ const[t,p,...o]=await Promise.all([get('trails.json?v=6'),get('places.json'),...CI.filter(c=>c.cc!=='nz').map(c=>get(`data/${c.cc}.json?v=6`).catch(()=>null))]);
  T=t;CI.filter(c=>c.cc!=='nz').forEach((c,i)=>{if(o[i]){LL[c.cc]=Promise.resolve();T=T.concat(o[i].t);pend.push(o[i])}});
  return[T,p.concat(...o.map(x=>x?.pl||[]))];
 }
 const pend=[];
-const CT={},CM={}; // who to phone: a list per country, and for the first version's South African places a map to it
-function take(d){const y=(d.t?.[0]||d.s?.[0])?.cc;if(d.ct&&y){CT[y]=d.ct;Object.assign(CM,d.cm||{})}for(const x of d.s||[]){x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,...(fg(x)?[x.ty,x.near,x.p,x.k==='f'?'fishing angling':'hunting',...(x.sp||[])]:[]),cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
-function lineIn(l){for(const x of l){const g=x.l.map(q=>[q[0],dec(q[1])]);g.k=(x.k||[]).map(q=>[q[0],dec(q[1])]);g.b=L.latLngBounds(g.flatMap(q=>q[1]));LN.set(x.id,g)}TH.clear()}
+const CT={}; // who to phone: a list per country
+function take(d){const y=(d.t?.[0]||d.s?.[0])?.cc;if(d.ct&&y){CT[y]=d.ct;}for(const x of d.s||[]){if(x.pl)x.pl=x.pl.replace(/^NG\/\d+ /,'');x.z=fold([x.n||(x.k==='p'?'picnic':'campsite'),x.pl,...(fg(x)?[x.ty,x.near,x.p,x.k==='f'?'fishing angling':'hunting',...(x.sp||[])]:[]),cn(x)].join(' '));SP.push(x)}for(const x of d.pk||[])PK.push(x)}
+function lineIn(l){for(const x of l)LN.set(x.id,{raw:x});TH.clear()} // a line is unpacked when it is first needed
 function redraw(){labels();if(cur){detail();pick(cur,false)}else apply(1);lines()}
 /* the list of a country, once */
 function list(y){
  if(y==='za'||LL[y])return LL[y];
- return LL[y]=wget(`data/${y}.json?v=5`).then(d=>{T=T.concat(d.t.map(z)).sort((a,b)=>a.n.localeCompare(b.n));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
+ return LL[y]=wget(`data/${y}.json?v=6`).then(d=>{T=T.concat(d.t.map(z));PL.push(...d.pl);take(d);const h=location.hash;if(!cur&&!spot&&h.startsWith('#t-'))route();else if(!cur&&!spot)apply(1);else pins()}).catch(e=>{LL[y]=null;say('That country did not load. Check your signal.');throw e});
 }
 /* the drawn lines of a country, when you zoom in or open one of its trails */
-function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json?v=5`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
+function getLines(y){return LS_[y]=LS_[y]||wget(`data/${y}.lines.json?v=6`).then(l=>{lineIn(l);redraw()}).catch(()=>{LS_[y]=null})}
 function loadLine(id){const t=T.find(x=>x.id===id);if(t?.ln&&!LN.has(id))getLines(t.cc).then(()=>{if(cur?.id===id&&LN.has(id))pick(cur)})}
 function need(){if(!map||!CI.length)return;const b=map.getBounds(),q=map.getZoom();for(const c of CI){if(!b.intersects(box(c)))continue;if(q>=4.5)list(c.cc)?.catch?.(()=>{});if(q>=9.5)getLines(c.cc)}}
 async function worldReady(){
- try{const[l,s,p]=await Promise.all(['../lines.json','../spots.json','../peaks.json'].map(wget));lineIn(l);for(const x of s)x.z=fold(x.n||'picnic');SP=s;PK=p}catch{say('Some map layers did not load')}
+ try{const[l,s,p]=await Promise.all(['lines.json','spots.json?v=6','peaks.json'].map(wget));lineIn(l);for(const x of s)x.z=fold(x.n||'picnic');SP=s;PK=p}catch{say('Some map layers did not load')}
  pend.forEach(take);pend.length=0;redraw();const h=location.hash.match(/^#t-(\w\w)-/);
  $('wc').onclick=countries;if(h&&CN[h[1]])loadLine(location.hash.slice(3));
- setTimeout(()=>list('nz')?.catch?.(()=>{}),h?.[1]==='nz'?0:1500);
+/* New Zealand is by far the biggest list, so it loads when someone looks at it, searches, or saved a place there */
+ const nz=()=>list('nz')?.catch?.(()=>{});if(h?.[1]==='nz'||[...Object.keys(mine.fav),...Object.keys(mine.done)].some(i=>i.startsWith('nz-')))nz();$('q').addEventListener('input',nz,{once:true});$('fb').addEventListener('click',nz,{once:true});
 }
 function countries(){
  const f=$('fd'),sh=()=>{f.hidden=true;f.innerHTML=''},w=(n,a,b)=>n?`${n.toLocaleString('en-ZA')} ${n===1?a:b}`:'',za=T.filter(t=>!t.cc);
  f.innerHTML=`<div class="fl" role="dialog" aria-label="Countries"><div class="fh"><h2>Countries</h2><button class="ib" id="fx" aria-label="Close">${ic('x')}</button></div><div class="bd">${CI.map(c=>{const k={...c.k};let ca=c.camps;if(c.cc==='za'){for(const t of za)k[kind(t)]=(k[kind(t)]||0)+1;ca=SP.filter(s=>!s.cc&&s.k==='c').length}
   return`<button class="near" data-y="${c.cc}"><b>${esc(c.n)}</b><small>${[w(k.h,'hike','hikes'),w(k.c,'cycle route','cycle routes'),w(k.o,'4x4 track','4x4 tracks'),w(ca,'campsite','campsites'),w(c.fish,'fishing place','fishing places'),w(c.hunt,'hunting place','hunting places')].filter(Boolean).join(', ')}</small></button>`}).join('')}
-  <p class="mut" style="margin-top:16px">This is a test version. South Africa was checked by hand. The other countries come from public maps and, for New Zealand, the Department of Conservation. Few of those trails have safety notes yet.</p></div></div>`;f.hidden=false;
+  <p class="mut" style="margin-top:16px">South Africa was checked by hand. The other countries come from public maps and, for New Zealand, the Department of Conservation. Few of those trails have safety notes yet.</p></div></div>`;f.hidden=false;
  for(const b of f.querySelectorAll('[data-y]'))b.onclick=()=>{const y=b.dataset.y;sh();wipe();self.nearOff?.();if(tab!=='explore'||cur||spot)setTab('explore');fitTo(cbox(y));Promise.resolve(list(y)).then(()=>apply()).catch(()=>{})};
  $('fx').onclick=sh;f.onclick=e=>{if(e.target===f)sh()};f.onkeydown=e=>{if(e.key==='Escape')sh()};$('fx').focus();
 }
@@ -45,10 +46,11 @@ async function worldMap(){
   const l=document.createElement('link');l.rel='stylesheet';l.href='gl/maplibre-gl.css';document.head.append(l);
   await script('gl/maplibre-gl.js');await Promise.all([script('gl/leaflet-maplibre-gl.js'),script('gl/contour.js')]);
   const D=new mlcontour.DemSource({url:'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',encoding:'terrarium',maxzoom:13,worker:true,cacheSize:60,timeoutMs:20000});D.setupMaplibre(maplibregl);
-  const g=(L.maplibreGL||MaplibreGLLeaflet.maplibreGL)({style:style(D),pane:'world',interactive:false,padding:.12,attributionControl:{customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>'},fadeDuration:0,maxTileCacheSize:60});
-  g.addTo(map);const pane=map.getPane('world');let ok=false,bad=false;const sync=()=>{const on=navigator.onLine&&!bad;pane.style.display=on&&!map.hasLayer(ly.tile)?'':'none';ly.gl=on?g:null;labels()};
+  const g=(L.maplibreGL||MaplibreGLLeaflet.maplibreGL)({style:style(D),pane:'world',interactive:false,padding:.12,attributionControl:{customAttribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>'},fadeDuration:0,maxTileCacheSize:60,pixelRatio:Math.min(devicePixelRatio||1,2),refreshExpiredTiles:false});
+  let off=true;for(const k of['_update','_pinchZoom','_animateZoom']){const f=g[k];g[k]=function(...a){if(!off)return f.apply(this,a)}}g._throttledUpdate=L.Util.throttle(g._update,g.options.updateInterval||32,g);
+  g.addTo(map);const pane=map.getPane('world');let ok=false,bad=false,ready_=false;const sync=()=>{const on=navigator.onLine&&!bad,sh=on&&!map.hasLayer(ly.tile);pane.style.display=sh?'':'none';if(sh&&off){off=false;g._update()}off=!sh;ly.gl=on?g:null;/* the simple map underneath is only drawn when it can be seen */const under=!(sh&&ready_||map.hasLayer(ly.tile)&&ly.live);under?map.hasLayer(ly.base)||map.addLayer(ly.base):map.hasLayer(ly.base)&&map.removeLayer(ly.base);pane.style.opacity=ready_||!under?1:0;labels()};
   sync();addEventListener('online',sync);addEventListener('offline',sync);map.on('layeradd layerremove',e=>{if(e.layer===ly.tile)sync()});
-  const m=g.getMaplibreMap(),lost=()=>{if(ok||bad)return;bad=true;sync();plain()};m.on('sourcedata',e=>{if(e.sourceId==='ofm'&&e.tile&&!ok){ok=true;if(bad){bad=false;map.removeLayer(ly.tile);sync()}}});
+  const m=g.getMaplibreMap();ly.sync=sync;const idl=()=>{if(ok&&!ready_){ready_=true;m.off('idle',idl);sync()}};m.on('idle',idl);setTimeout(idl,8000);const lost=()=>{if(ok||bad)return;bad=true;sync();plain()};m.on('sourcedata',e=>{if(e.sourceId==='ofm'&&e.tile&&!ok){ok=true;if(bad){bad=false;map.removeLayer(ly.tile);sync()}}});
   m.on('error',e=>{if(!ok&&/openfreemap/.test(e.error?.message||e.error?.url||''))lost()});setTimeout(()=>navigator.onLine&&lost(),15000);
  }catch(e){console.warn('world map',e.message);plain()}
 }
@@ -108,16 +110,15 @@ function placePage(s,k){
  const nb=SP.filter(x=>x!==s&&(x.k===s.k||x.k==='c')&&Math.abs(x.lat-s.lat)<.3&&Math.abs(x.lon-s.lon)<.4).map(x=>[dist(s.lat,s.lon,x.lat,x.lon),x]).filter(x=>x[0]<25).sort((a,b)=>a[0]-b[0]),li=(h,a)=>a.length?`<h3>${h}</h3>${a.slice(0,4).map(([d,x])=>`<button class="near" data-sp="${SP.indexOf(x)}"><b>${esc(x.n)}</b><span>${d<1?'Under 1':Math.round(d)} km</span><small>${esc(x.ty||x.fa?.slice(0,4).join(', ')||'Facilities not recorded')}</small></button>`).join('')}`:'';
  const facts=[f&&['fish','Fish',s.sp?s.sp.join(', '):'Not recorded. Ask locally or at a tackle shop.'],!f&&s.ha&&['map-2','Size',km2>=10?Math.round(km2).toLocaleString('en-ZA')+' km²':km2>=1?km2.toFixed(1)+' km²':Math.max(1,Math.round(s.ha))+' ha'],s.near&&['map-pin','Closest town',s.near]].filter(Boolean);
  $('det').innerHTML=`<div class="hd"><button class="ib" id="bk" aria-label="Back to the list">${ic('arrow-left')}</button><div><h2>${esc(s.n)}</h2><p class="mut" style="margin:3px 0 0">${esc([s.ty,s.pl,cn(s)].filter(Boolean).join(', '))}</p></div></div><div class="pad" style="${kv(k)}">
- ${shutNote(s,k)}${s.wild?note('warn','alert-triangle','Dangerous animals',`<p>Lion, elephant, buffalo, hippo or crocodile may live here. ${f?'Go with a local guide.':'Never walk here without the operator or an armed guide.'}</p>`):''}
+ ${quick(s)}${shutNote(s,k)}${s.wild?note('warn','alert-triangle','Dangerous animals',`<p>Lion, elephant, buffalo, hippo or crocodile may live here. ${f?'Go with a local guide.':'Never walk here without the operator or an armed guide.'}</p>`):''}
  ${s.x?`<p style="margin-top:12px">${esc(s.x)}</p>`:''}${s.sr?`<p class="mut">${link(s.sr[1],s.sr[0])}</p>`:''}
  <ul class="fc">${facts.map(x=>`<li>${ic(x[0])}<span>${x[1]}<small>${esc(x[2])}</small></span></li>`).join('')}</ul>
  ${s.ex?.length?`<h3>${doc?'Conditions':'Good to know'}</h3><ul class="ru">${s.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  ${doc&&!f?note('no','info-circle','Check the official page first',`<p>${s.ty.startsWith('Open')?'You need the free open permit.':'You need a permit for this block, and it may be booked or drawn by ballot.'} Dates and limits change.${s.yr?` The department last updated this entry in ${esc(s.yr)}.`:''}</p>`):!s.top?note('no','info-circle','Not confirmed',`<p>${f?'Someone marked this place on the public map. We have not checked that anyone may fish here. Ask the owner first.':'This comes from the public map. We have not checked that it is open, or registered. Ask for the permit papers before you pay.'}</p>`):''}
- <div class="act">${/^https?:/.test(s.w||'')?`<a class="b" href="${esc(s.w)}" target="_blank" rel="noopener">${ic('world')}${doc?'Official page':'Website'}</a>`:''}<a class="b" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${ic('star')}Reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.yr.no/en/forecast/daily-table/${s.lat.toFixed(3)},${s.lon.toFixed(3)}">${ic('cloud')}Weather</a></div>
  ${s.ap?`<p class="mut">The pin is a rough position near ${esc(s.near)}. Get directions from the farm.</p>`:s.wt?'<p class="mut">The pin marks the water, not a gate. Drive there searches for it by name.</p>':!f&&s.ha>200?`<p class="mut">The pin is in the middle of the area, not at the entrance.${doc?'':' Drive there searches for it by name.'}</p>`:''}${contact(s)}
  <h3>${f?'Licence and seasons':'Permits and seasons'}, ${esc(cn(s))}</h3>${rules(cc,k)}
  ${li('Camping nearby',nb.filter(x=>x[1].k==='c'))}${li(f?'More fishing nearby':'More hunting nearby',nb.filter(x=>x[1].k===s.k))}
- <p class="mut" style="margin-top:20px">${s.top===2?`Details: the farm’s own page${s.sr?' or the official list above':''}, December 2026. We have not checked its permits.`:`Position: ${doc?'Department of Conservation Te Papa Atawhai, CC BY':'OpenStreetMap'}.`}</p></div>`;
+ <p class="mut" style="margin-top:20px">${s.by?'Details: named by a Voetpad user, position from an official district map. Not checked yet.':s.top===2?`Details: the farm’s own page${s.sr?' or the official list above':''}, December 2026. We have not checked its permits.`:`Position: ${doc?'Department of Conservation Te Papa Atawhai, CC BY':'OpenStreetMap'}.`}</p></div>`;
  $('bk').onclick=back;for(const b of $('det').querySelectorAll('[data-sp]'))b.onclick=()=>goSpot(SP[+b.dataset.sp]);
  bar({...s,near:s.p||s.near},!(s.wt||s.ap||s.ha>200&&!doc));fitTo(L.latLng(s.lat,s.lon).toBounds(Math.max(5000,Math.min(60000,Math.sqrt(s.ha||0)*160))));spots();top_();
 }
@@ -128,10 +129,20 @@ function outdoors(t,k){
 }
 
 /* who to phone or email before you go */
-const CKIND={o:'',r:'Runs the area',b:'Office in charge',i:'Closest tourist office',w:''};
+const CKIND={o:'',r:'Runs the area',b:'Office in charge',i:'Closest tourist office',w:'Park or reserve around it'},OWNSITE={SP:1,SP2:1,CN:1,CT:1,SF:1,PR:1,WW:1,DOC:1};
+const who=x=>(x.ci||[]).map(i=>CT[x.cc||'za']?.[i]).filter(Boolean),telh=p=>'tel:'+p.replace(/[^+\d]/g,''),web=u=>/^https?:/.test(u||''),dom=u=>{try{const l=new URL(u),p=l.pathname.replace(/\/$/,'');return l.hostname.replace(/^www\./,'')+(p.length>1&&p.length<34?p:'')}catch{return u}};
+/* the best page for this very place, or else for the park it lies in */
+const site=x=>web(x.w)?x.w:who(x).find(c=>c[0]!=='i'&&web(c[4]))?.[4]||(x.r&&OWNSITE[x.s]&&web(x.u)?x.u:'');
+const gmap=x=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.r?[x.n,x.near,cn(x)].filter(Boolean).join(', '):(x.n?x.n+' ':'')+x.lat+','+x.lon);
+/* icons used by name below: ic('mail') ic('star') ic('search') ic('cloud') ic('photo') ic('phone') ic('world') */
+function quick(x){
+ const a=who(x),p=a.find(c=>c[2]),m=a.find(c=>c[3]),u=site(x),nm=x.n||'Picnic spot',q=(h,i,l,c='')=>`<a class="${c}" href="${esc(h)}"${/^(tel|mailto)/.test(h)?'':' target="_blank" rel="noopener"'}><i>${ic(i)}</i>${l}</a>`;
+ return`<div class="qa">${u?q(u,'world','Website','m'):q('https://www.google.com/search?q='+encodeURIComponent([nm,x.near||x.pl,cn(x)].filter(Boolean).join(' ')),'search','Find website')}${p?q(telh(p[2]),'phone','Call'):''}${m?q(`mailto:${m[3]}?subject=${encodeURIComponent('Question about '+nm)}`,'mail','Email'):''}${q(gmap(x),'star','Reviews')}${q('https://www.google.com/search?tbm=isch&q='+encodeURIComponent([nm,x.near||x.pl,cn(x)].filter(Boolean).join(' ')),'photo','Photos')}${q(`https://www.yr.no/en/forecast/daily-table/${x.lat.toFixed(3)},${x.lon.toFixed(3)}`,'cloud','Weather')}${x.r?`<button id="dn" aria-label="Mark as done" aria-pressed="${!!mine.done[x.id]}"><i>${ic('circle-check','nf')}</i><span>Done</span></button>`:''}</div>`;
+}
 function contact(x){
- const y=x.cc||'za',a=(x.ci||CM[x.r?'t'+x.id:`s${x.lat.toFixed(5)},${x.lon.toFixed(5)}${x.k}`]||[]).map(i=>CT[y]?.[i]).filter(Boolean),nm=x.n||'Picnic spot',ph=a.some(c=>c[2]||c[3]),
- msg=encodeURIComponent(`Voetpad, contact details for ${nm}${x.near||x.pl?', '+(x.near||x.pl):''} (${cn(x)})\nPhone: \nEmail: `),
- bt=c=>(c[2]?`<a class="b" href="tel:${esc(c[2].replace(/[^+\d]/g,''))}">${ic('phone')}Call</a>`:'')+(c[3]?`<a class="b" href="mailto:${esc(c[3])}?subject=${encodeURIComponent('Question about '+nm)}">${ic('mail')}Email</a>`:'')+(/^https?:/.test(c[4]||'')&&c[4]!==x.w?`<a class="b" href="${esc(c[4])}" target="_blank" rel="noopener">${ic('world')}Website</a>`:'');
- return`<h3>Contact</h3>${a.map(c=>`<div class="cx"><b>${esc(c[1])}</b>${CKIND[c[0]]?`<small>${CKIND[c[0]]}</small>`:''}${c[2]||c[3]?`<p>${[c[2],c[3]].filter(Boolean).map(esc).join('<br>')}</p>`:''}<div class="act">${bt(c)}</div></div>`).join('')}${ph?'':`<p>We have no phone number or email for this place yet.</p><div class="act"><a class="b" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent([nm,x.near||x.pl,cn(x),'contact number'].filter(Boolean).join(' '))}">${ic('search')}Search Google for it</a>${x.r&&x.u&&!/openstreetmap/.test(x.u)?`<a class="b" target="_blank" rel="noopener" href="${esc(x.u)}">${ic('world')}Trail page</a>`:''}</div>`}<p class="mut">${ph?'Numbers were collected in December 2026 and can change. ':''}<a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">${ph?'Wrong number? Tell us on WhatsApp':'Know the number? Tell us on WhatsApp'}</a>.</p>`;
+ const a=who(x),nm=x.n||'Picnic spot',ph=a.some(c=>c[2]||c[3]),own=web(x.w)?x.w:'',
+ msg=encodeURIComponent(`Voetpad, contact details for ${nm}${x.near||x.pl?', '+(x.near||x.pl):''} (${cn(x)})\nPhone: \nEmail: \nWebsite: `),
+ row=(i,h,t)=>`<a class="cl_" href="${esc(h)}"${/^(tel|mailto)/.test(h)?'':' target="_blank" rel="noopener"'}>${ic(i)}<span>${esc(t)}</span></a>`,seen=new Set([own]);
+ return`<h3>Contact and websites</h3>${own&&!a.some(c=>c[0]==='o')?`<div class="cx"><b>${esc(nm)}</b>${row('world',own,dom(own))}</div>`:''}${a.map(c=>{const u=c[0]==='o'&&own?own:web(c[4])&&!seen.has(c[4])?c[4]:'';seen.add(u);return`<div class="cx"><b>${esc(c[1])}</b>${CKIND[c[0]]?`<small>${CKIND[c[0]]}</small>`:''}${c[2]?row('phone',telh(c[2]),c[2]):''}${c[3]?row('mail',`mailto:${c[3]}?subject=${encodeURIComponent('Question about '+nm)}`,c[3]):''}${u?row('world',u,dom(u)):''}</div>`}).join('')}${x.r&&web(x.u)&&!seen.has(x.u)?`<div class="cx"><b>${OWNSITE[x.s]?'Official page':'Where we found this trail'}</b>${row('world',x.u,dom(x.u))}</div>`:''}
+ ${ph?'':`<p>We have no phone number or email for this place yet. ${link('https://www.google.com/search?q='+encodeURIComponent([nm,x.near||x.pl,cn(x),'contact number'].filter(Boolean).join(' ')),'Search Google for it')}.</p>`}<p class="mut">${ph?'Collected in December 2026. Numbers can change. ':''}<a href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">${ph?'Something wrong? Tell us on WhatsApp':'Know the number? Tell us on WhatsApp'}</a>.</p>`;
 }
